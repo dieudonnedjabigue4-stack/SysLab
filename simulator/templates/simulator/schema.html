@@ -1,0 +1,79 @@
+{% extends "simulator/base.html" %}
+{% block title %}Schémas - SysLab{% endblock %}
+{% block extra_style %}
+<style>
+.sc{margin-bottom:16px}
+.sc svg{width:100%;height:auto;display:block;margin-top:10px}
+.sc text{font-family:"IBM Plex Sans",system-ui,sans-serif;fill:#1B2130}
+.sc .sig{font-family:"IBM Plex Mono",monospace;font-size:17px;font-style:italic;fill:#3730A3}
+.sc .bt{font-size:16px;font-weight:500}
+.sc .sm{font-size:13px;fill:#5B6475}
+.eq{background:#F7F8FA;border-radius:6px;padding:12px 18px;margin:8px 0;font:italic 18px "Source Serif 4",Georgia,serif;overflow-wrap:anywhere}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 24px;margin-top:8px}
+</style>
+{% endblock %}
+{% block content %}
+<h1 style="margin:0 0 4px;font-size:24px">Schémas fonctionnels</h1>
+<p style="margin:0 0 16px;color:var(--muted);font-size:14px">Représentation d’un système en boucle ouverte et en boucle fermée.</p>
+
+<section class="p pad sc">
+<span class="lbl">Système asservi en boucle fermée</span>
+<svg viewBox="0 0 920 290" role="img" aria-label="Schéma bloc d'un système asservi : consigne, comparateur, générateur de commande, système commandé, sortie et capteur dans la boucle de retour">
+<defs><marker id="fl1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1B2130"/></marker></defs>
+<g stroke="#1B2130" stroke-width="2" fill="none">
+<line x1="40" y1="100" x2="110" y2="100" marker-end="url(#fl1)"/>
+<circle cx="130" cy="100" r="20" fill="#fff"/>
+<line x1="116" y1="86" x2="144" y2="114"/><line x1="144" y1="86" x2="116" y2="114"/>
+<line x1="150" y1="100" x2="228" y2="100" marker-end="url(#fl1)"/>
+<line x1="388" y1="100" x2="498" y2="100" marker-end="url(#fl1)"/>
+<polyline points="658,100 880,100" marker-end="url(#fl1)"/>
+<polyline points="770,100 770,230 582,230" marker-end="url(#fl1)"/>
+<polyline points="422,230 130,230 130,122" marker-end="url(#fl1)"/>
+</g>
+<circle cx="770" cy="100" r="5" fill="#1B2130"/>
+<g fill="#fff" stroke="#4F46E5" stroke-width="2">
+<rect x="230" y="66" width="158" height="68" rx="4"/>
+<rect x="500" y="66" width="158" height="68" rx="4"/>
+<rect x="424" y="198" width="156" height="64" rx="4"/>
+</g>
+<text class="bt" x="309" y="96" text-anchor="middle">Générateur</text><text class="bt" x="309" y="118" text-anchor="middle">de commande</text>
+<text class="bt" x="579" y="96" text-anchor="middle">Système</text><text class="bt" x="579" y="118" text-anchor="middle">commandé</text>
+<text class="bt" x="502" y="236" text-anchor="middle">Capteur</text>
+<text class="sig" x="40" y="86">Yc(p)</text><text class="sm" x="40" y="126">consigne</text>
+<text class="sig" x="178" y="88" text-anchor="middle">ε(p)</text>
+<text class="sig" x="443" y="88" text-anchor="middle">U(p)</text>
+<text class="sig" x="826" y="88" text-anchor="middle">Y(p)</text><text class="sm" x="826" y="124" text-anchor="middle">sortie</text>
+<text class="sig" x="270" y="218" text-anchor="middle">Y_m(p)</text><text class="sm" x="270" y="254" text-anchor="middle">mesure de la sortie</text>
+<text class="bt" x="104" y="84">+</text><text class="bt" x="106" y="140">−</text>
+</svg>
+</section>
+
+<section class="p pad sc">
+<span class="lbl">Système en boucle ouverte (cas simulé par SysLab)</span>
+<svg viewBox="0 0 920 150" role="img" aria-label="Schéma bloc d'un système : l'entrée E(p) traverse le bloc H(p) pour donner la sortie S(p)">
+<defs><marker id="fl2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1B2130"/></marker></defs>
+<g stroke="#1B2130" stroke-width="2" fill="none">
+<line x1="120" y1="75" x2="338" y2="75" marker-end="url(#fl2)"/>
+<line x1="582" y1="75" x2="800" y2="75" marker-end="url(#fl2)"/>
+</g>
+<rect x="340" y="40" width="240" height="70" rx="4" fill="#fff" stroke="#4F46E5" stroke-width="2"/>
+<text class="sig" x="460" y="82" text-anchor="middle" style="font-size:22px">H(p)</text>
+<text class="sig" x="120" y="62">E(p)</text><text class="sm" x="120" y="100">entrée</text>
+<text class="sig" x="740" y="62">S(p)</text><text class="sm" x="740" y="100">sortie</text>
+</svg>
+</section>
+
+<section class="p pad">
+<span class="lbl">Grandeurs et relations</span>
+<div class="legend">
+<div class="kv"><span class="mono">Yc(p)</span><b>consigne</b></div>
+<div class="kv"><span class="mono">ε(p)</span><b>erreur (écart)</b></div>
+<div class="kv"><span class="mono">U(p)</span><b>commande</b></div>
+<div class="kv"><span class="mono">Y(p)</span><b>sortie</b></div>
+<div class="kv"><span class="mono">Y_m(p)</span><b>mesure de la sortie</b></div>
+</div>
+<div class="eq">ε(p) = Yc(p) − Y_m(p)</div>
+<div class="eq">H<sub>BF</sub>(p) = C(p)·H(p) / (1 + C(p)·H(p)·K(p))</div>
+<p style="margin:6px 0 0;font-size:14px;color:var(--muted);line-height:1.55">C(p) : générateur de commande, H(p) : système commandé, K(p) : capteur. SysLab simule la fonction de transfert H(p) que vous saisissez dans la page Simulation.</p>
+</section>
+{% endblock %}

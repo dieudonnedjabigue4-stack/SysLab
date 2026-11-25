@@ -1,0 +1,26 @@
+{% extends "simulator/base.html" %}
+{% block title %}Indicateurs - SysLab{% endblock %}
+{% block extra_style %}
+<style>
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.card{padding:16px 18px}.card .v{font-size:24px;font-weight:600;margin-top:6px;overflow-wrap:anywhere}.card .s{font-size:13px;color:var(--muted);margin-top:2px}
+@media (max-width:800px){.cards{grid-template-columns:1fr}}
+</style>
+{% endblock %}
+{% block content %}
+<h1 style="margin:0 0 4px;font-size:24px">Indicateurs de performance</h1>
+<p style="margin:0 0 16px;color:var(--muted);font-size:14px">Mesurés sur la réponse du système à un échelon unitaire.</p>
+{% if error %}<div class="err" role="alert">{{ error }}</div>{% endif %}
+{% if result %}
+<div class="cards">
+{% for label, value, method in result.performance %}
+<div class="p card"><span class="lbl">{{ label }}</span><div class="v">{{ value }}</div><div class="s">{{ method }}</div></div>
+{% endfor %}
+</div>
+<section class="p pad"><span class="lbl">Identification</span><div style="margin-top:8px">
+{% for label, value in result.identification %}<div class="kv"><span>{{ label }}</span><b {% if label == "Stabilité" %}class="{{ result.stability_class }}"{% endif %}>{{ value }}</b></div>{% endfor %}
+</div></section>
+{% elif not error %}
+<div class="p empty"><h2>Aucun indicateur disponible</h2><p>Lancez d’abord une simulation depuis la page <a href="{% url 'index' %}">Simulation</a>.</p></div>
+{% endif %}
+{% endblock %}
