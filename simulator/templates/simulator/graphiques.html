@@ -1,0 +1,20 @@
+{% extends "simulator/base.html" %}
+{% block title %}Graphiques - SysLab{% endblock %}
+{% block extra_style %}
+<style>.g{margin-bottom:16px}.g img{width:100%;max-width:900px;height:auto;display:block;margin-top:10px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media (max-width:900px){.two{grid-template-columns:1fr}}</style>
+{% endblock %}
+{% block content %}
+<h1 style="margin:0 0 4px;font-size:24px">Graphiques du système</h1>
+<p style="margin:0 0 16px;color:var(--muted);font-size:14px">Réponses temporelles et carte des pôles et zéros.</p>
+{% if error %}<div class="err" role="alert">{{ error }}</div>{% endif %}
+{% if result %}
+<section class="p pad g"><span class="lbl">Réponse à l’entrée choisie</span><img src="{{ result.images.selected }}" alt="Réponse à l’entrée choisie"></section>
+<div class="two">
+<section class="p pad g"><span class="lbl">Réponse impulsionnelle idéale</span><img src="{{ result.images.impulse }}" alt="Réponse impulsionnelle"></section>
+<section class="p pad g"><span class="lbl">Réponse à une impulsion rectangulaire</span><img src="{{ result.images.pulse }}" alt="Réponse à une impulsion rectangulaire"></section>
+</div>
+<section class="p pad g"><span class="lbl">Carte des pôles et zéros</span><img src="{{ result.images.pz }}" alt="Carte des pôles et zéros" style="max-width:520px"></section>
+{% elif not error %}
+<div class="p empty"><h2>Aucun graphique disponible</h2><p>Lancez d’abord une simulation depuis la page <a href="{% url 'index' %}">Simulation</a>.</p></div>
+{% endif %}
+{% endblock %}

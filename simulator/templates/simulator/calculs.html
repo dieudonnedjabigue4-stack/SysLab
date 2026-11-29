@@ -1,0 +1,43 @@
+{% extends "simulator/base.html" %}
+{% block title %}Calculs - SysLab{% endblock %}
+{% block extra_style %}
+<style>
+.doc{max-width:860px;margin:12px auto;background:#fff;border:1px solid var(--border);border-radius:8px;padding:40px 56px}
+.doc h1{font:600 30px "Source Serif 4",Georgia,serif;margin:6px 0 0}
+.doc h2{font:600 20px "Source Serif 4",Georgia,serif;margin:30px 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.doc h2 .r{font:600 13px var(--mono);padding:3px 10px;border-radius:4px;background:var(--indigo-l);color:var(--indigo-d)}
+.eq{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#F7F8FA;border-radius:6px;padding:12px 18px;margin:8px 0;font:italic 17px "Source Serif 4",Georgia,serif;overflow-wrap:anywhere}
+.eq .n{font:14px "IBM Plex Sans",sans-serif;font-style:normal;color:var(--muted);white-space:nowrap}
+.doc p{margin:6px 0;font-size:15px;line-height:1.6;color:#2B3345}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+td,th{padding:10px 12px;border-top:1px solid var(--line);text-align:left;font-size:14px}
+.concl{background:var(--indigo-l);border-radius:6px;padding:14px 18px;display:grid;gap:8px}
+@media (max-width:700px){.doc{padding:24px 18px}}
+</style>
+{% endblock %}
+{% block content %}
+{% if error %}<div class="err" role="alert">{{ error }}</div>{% endif %}
+{% if result %}
+<article class="doc">
+<div style="display:flex;justify-content:space-between;align-items:center" class="noprint"><span></span><button type="button" class="btn ghost" onclick="window.print()">Imprimer / PDF</button></div>
+<span class="lbl">Rapport d’analyse</span>
+<h1>Système d’ordre {{ result.identification.1.1 }}</h1>
+<div class="eq"><span>{{ result.calculs.0.lignes.0.t }}</span><span class="n">entrée : {{ result.input_name|lower }}</span></div>
+{% for s in result.calculs %}
+<h2><span>{{ forloop.counter }}. {{ s.titre }}</span><span class="r">{{ s.resultat }}</span></h2>
+{% for l in s.lignes %}{% if not forloop.parentloop.first or not forloop.first %}
+<div class="eq"><span>{{ l.t }}</span><span class="n">({{ l.n }})</span></div>
+{% endif %}{% endfor %}
+{% if s.commentaire %}<p>{{ s.commentaire }}</p>{% endif %}
+{% endfor %}
+<h2><span>{{ result.calculs|length|add:1 }}. Récapitulatif des indicateurs</span></h2>
+<table><tr><th>Indicateur</th><th>Valeur</th><th>Méthode</th></tr>
+{% for label, value, method in result.performance %}<tr><td>{{ label }}</td><td>{{ value }}</td><td>{{ method }}</td></tr>{% endfor %}
+</table>
+<h2><span>{{ result.calculs|length|add:2 }}. Conclusion</span></h2>
+<div class="concl">{% for label, text in result.conclusion %}<div><b>{{ label }} :</b> {{ text }}</div>{% endfor %}</div>
+</article>
+{% elif not error %}
+<div class="p empty"><h2>Aucun calcul à afficher</h2><p>Lancez d’abord une simulation depuis la page <a href="{% url 'index' %}">Simulation</a>.</p></div>
+{% endif %}
+{% endblock %}

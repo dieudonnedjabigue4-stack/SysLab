@@ -1,0 +1,129 @@
+
+{% extends "simulator/base.html" %}
+{% load static %}
+
+{% block title %}À propos - SysLab{% endblock %}
+
+{% block extra_style %}
+<style>
+    .about-header {
+        text-align: center;
+        padding: 45px 20px;
+        background: #111c32;
+        border: 1px solid #24344f;
+        border-radius: 14px;
+        margin-bottom: 25px;
+    }
+
+    .about-logo {
+        width: 110px;
+        height: 110px;
+        margin: 0 auto 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .about-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+    }
+
+    .about-header h2 {
+        color: #67e8f9;
+        font-size: 30px;
+        margin-bottom: 12px;
+    }
+
+    .about-header p {
+        color: #94a3b8;
+        line-height: 1.7;
+    }
+
+    .about-card {
+        background: #111c32;
+        border: 1px solid #24344f;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 20px;
+    }
+
+    .about-card h3 {
+        color: #67e8f9;
+        margin-bottom: 14px;
+    }
+
+    .about-card p,
+    .about-card li {
+        color: #cbd5e1;
+        line-height: 1.8;
+    }
+
+    .about-card ul {
+        padding-left: 22px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="about-header">
+    <div class="about-logo">
+        <img
+            src="{% static 'simulator/images/sys-logo.jpeg' %}"
+            alt="Logo SysLab"
+        >
+    </div>
+
+    <h2>Bienvenue sur SysLab</h2>
+
+    <p>
+        Application de simulation et d'analyse des systèmes linéaires.
+        <br>
+        Un outil pour étudier, visualiser et comprendre le comportement
+        des systèmes.
+    </p>
+</div>
+
+<div class="about-card">
+    <h3>Présentation du projet</h3>
+    <p>
+        SysLab est une application destinée à faciliter l'étude
+        des systèmes linéaires à travers des simulations,
+        des représentations graphiques et l'analyse de leurs performances.
+    </p>
+</div>
+
+<div class="about-card">
+    <h3>Objectifs de SysLab</h3>
+    <ul>
+        <li>Simuler les systèmes linéaires.</li>
+        <li>Visualiser les réponses temporelles.</li>
+        <li>Analyser les indicateurs de performance.</li>
+        <li>Représenter les systèmes en boucle ouverte et fermée.</li>
+        <li>Faciliter l'apprentissage de l'automatique.</li>
+    </ul>
+</div>
+
+<div class="about-card">
+    <h3>Technologies utilisées</h3>
+    <ul>
+        <li>Python : langage de programmation.</li>
+        <li>Django : framework utilisé pour l'application.</li>
+        <li>NumPy et SciPy : calculs scientifiques.</li>
+        <li>Matplotlib : génération des graphiques.</li>
+        <li>HTML et CSS : interface utilisateur.</li>
+    </ul>
+</div>
+
+<div class="about-card">
+    <h3>Notre ambition</h3>
+    <p>
+        Faire de SysLab un outil pratique, accessible et évolutif
+        pour l'étude et la simulation des systèmes automatiques.
+    </p>
+</div>
+
+{% endblock %}

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SysLab - Simulateur de systèmes</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f4f9;
+            margin: 0;
+            padding: 30px;
+            color: #222;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #ccc;
+        }
+
+        h1 {
+            text-align: center;
+            color: #174ea6;
+        }
+
+        .description {
+            text-align: center;
+            color: #666;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            background: #174ea6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0d3678;
+        }
+
+        .result {
+            margin-top: 30px;
+        }
+
+        .error {
+            color: red;
+            margin-top: 20px;
+        }
+
+        .graph {
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .schema {
+            text-align: center;
+            padding: 20px;
+            background: #eaf1ff;
+            border-radius: 8px;
+            margin-top: 25px;
+            font-weight: bold;
+        }
+
+        .metric {
+            background: #f1f4f9;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>SysLab</h1>
+
+    <p class="description">
+        Simulateur de systèmes linéaires
+    </p>
+
+    <div class="schema">
+        Entrée → Fonction de transfert H(p) → Sortie
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Coefficients du numérateur</label>
+        <input
+            type="text"
+            name="numerator"
+            placeholder="Exemple : 5"
+            required
+        >
+
+        <label>Coefficients du dénominateur</label>
+        <input
+            type="text"
+            name="denominator"
+            placeholder="Exemple : 2, 1"
+            required
+        >
+
+        <label>Type d'entrée</label>
+        <select name="input_type">
+            <option value="step">Échelon</option>
+            <option value="impulse">Impulsion</option>
+            <option value="ramp">Rampe</option>
+        </select>
+
+        <label>Durée de simulation (secondes)</label>
+        <input
+            type="number"
+            name="duration"
+            value="10"
+            min="0.1"
+            max="100"
+            step="0.1"
+            required
+        >
+
+        <button type="submit">
+            Lancer la simulation
+        </button>
+    </form>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if image %}
+        <div class="result">
+
+            <h2>Résultat de la simulation</h2>
+
+            <img
+                class="graph"
+                src="data:image/png;base64,{{ image }}"
+                alt="Graphique de la réponse du système"
+            >
+
+            <h3>Caractéristiques du système</h3>
+
+            <div class="metric">
+                Ordre : {{ metrics.order }}
+            </div>
+
+            <div class="metric">
+                Gain statique : {{ metrics.dc_gain }}
+            </div>
+
+            {% if metrics.overshoot != None %}
+                <div class="metric">
+                    Dépassement : {{ metrics.overshoot }} %
+                </div>
+            {% endif %}
+
+            {% if metrics.settling_time != None %}
+                <div class="metric">
+                    Temps d'établissement :
+                    {{ metrics.settling_time }} s
+                </div>
+            {% endif %}
+
+        </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

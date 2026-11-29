@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SysLab - Simulateur de systèmes linéaires</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #1d4ed8;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .error {
+            margin-top: 20px;
+            padding: 12px;
+            background: #fee2e2;
+            color: #b91c1c;
+            border-radius: 7px;
+        }
+
+        .result {
+            margin-top: 30px;
+        }
+
+        .result img {
+            width: 100%;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .metrics {
+            background: #eff6ff;
+            padding: 18px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <h1>SysLab</h1>
+        <p class="subtitle">
+            Simulateur de systèmes linéaires
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label>Numérateur</label>
+            <input
+                type="text"
+                name="numerator"
+                placeholder="Exemple : 1"
+                required
+            >
+
+            <label>Dénominateur</label>
+            <input
+                type="text"
+                name="denominator"
+                placeholder="Exemple : 1, 2"
+                required
+            >
+
+            <label>Type de signal</label>
+            <select name="input_type">
+                <option value="step">Échelon</option>
+                <option value="impulse">Impulsion</option>
+                <option value="ramp">Rampe</option>
+            </select>
+
+            <label>Durée de simulation (secondes)</label>
+            <input
+                type="number"
+                name="duration"
+                value="10"
+                min="0.1"
+                max="100"
+                step="0.1"
+                required
+            >
+
+            <button type="submit">Lancer la simulation</button>
+        </form>
+
+        {% if error %}
+            <div class="error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        {% if image %}
+            <div class="result">
+                <h2>Résultat de la simulation</h2>
+                <img src="data:image/png;base64,{{ image }}" alt="Graphique de simulation">
+
+                <div class="metrics">
+                    <h3>Indicateurs du système</h3>
+
+                    {% for key, value in metrics.items %}
+                        <p><strong>{{ key }} :</strong> {{ value }}</p>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+    </div>
+</body>
+</html>

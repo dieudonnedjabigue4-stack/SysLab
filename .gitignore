@@ -1,0 +1,33 @@
+# Environnements Python
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Secrets
+.env
+
+# Base de donnÃ©es locale (ne pas publier les donnÃ©es personnelles)
+db.sqlite3
+
+# Build Windows
+build/
+dist/
+*.spec
+installer/
+
+# SystÃ¨me
+.DS_Store
+Thumbs.db
+
+# Données locales SysLab
+*.sqlite3
+*.db
+*.log
+secret.key
+
+# Fichiers générés par l'installation
+Output/
