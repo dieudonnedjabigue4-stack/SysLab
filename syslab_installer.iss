@@ -1,6 +1,5 @@
-
-#define MyAppName "SysLab"
-#define MyAppVersion "1.0.0"
+﻿#define MyAppName "SysLab"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "SysLab"
 #define MyAppExeName "SysLab.exe"
 

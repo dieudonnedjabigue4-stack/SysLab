@@ -1,43 +1,506 @@
+
 {% extends "simulator/base.html" %}
 {% block title %}Calculs - SysLab{% endblock %}
+
 {% block extra_style %}
 <style>
-.doc{max-width:860px;margin:12px auto;background:#fff;border:1px solid var(--border);border-radius:8px;padding:40px 56px}
-.doc h1{font:600 30px "Source Serif 4",Georgia,serif;margin:6px 0 0}
-.doc h2{font:600 20px "Source Serif 4",Georgia,serif;margin:30px 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-.doc h2 .r{font:600 13px var(--mono);padding:3px 10px;border-radius:4px;background:var(--indigo-l);color:var(--indigo-d)}
-.eq{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#F7F8FA;border-radius:6px;padding:12px 18px;margin:8px 0;font:italic 17px "Source Serif 4",Georgia,serif;overflow-wrap:anywhere}
-.eq .n{font:14px "IBM Plex Sans",sans-serif;font-style:normal;color:var(--muted);white-space:nowrap}
-.doc p{margin:6px 0;font-size:15px;line-height:1.6;color:#2B3345}
-table{width:100%;border-collapse:collapse;margin-top:8px}
-td,th{padding:10px 12px;border-top:1px solid var(--line);text-align:left;font-size:14px}
-.concl{background:var(--indigo-l);border-radius:6px;padding:14px 18px;display:grid;gap:8px}
-@media (max-width:700px){.doc{padding:24px 18px}}
+.calculs-page {
+    max-width: 1050px;
+    margin: 0 auto;
+}
+
+.calculs-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin: 8px 0 22px;
+    flex-wrap: wrap;
+}
+
+.calculs-heading h1 {
+    margin: 5px 0 6px;
+    color: var(--text);
+    font-size: clamp(23px, 3vw, 30px);
+    font-weight: 750;
+    letter-spacing: -0.7px;
+}
+
+.calculs-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.report {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 5px 22px rgba(25, 35, 60, .045);
+}
+
+.report-top {
+    padding: 25px 30px;
+    background: linear-gradient(135deg, #F8FAFF, #FFFFFF);
+    border-bottom: 1px solid var(--border);
+}
+
+.report-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--indigo);
+    background: var(--indigo-soft);
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+}
+
+.report-top h2 {
+    margin: 14px 0 7px;
+    font-size: 23px;
+    color: var(--text);
+    font-weight: 750;
+}
+
+.report-subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0;
+}
+
+.system-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 16px 30px;
+    background: #F8FAFC;
+    border-bottom: 1px solid var(--border);
+}
+
+.system-summary .equation {
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.system-summary .input-type {
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.report-body {
+    padding: 10px 30px 30px;
+}
+
+.calculation-section {
+    padding: 21px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.calculation-section:last-of-type {
+    border-bottom: 0;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 13px;
+    flex-wrap: wrap;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 750;
+}
+
+.section-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 29px;
+    height: 29px;
+    border-radius: 9px;
+    background: var(--indigo-soft);
+    color: var(--indigo);
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.result-badge {
+    max-width: 100%;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: #EEF2FF;
+    color: var(--indigo-dark);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.equation-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 16px;
+    margin: 8px 0;
+    background: #F8FAFC;
+    border: 1px solid #E9EDF4;
+    border-radius: 9px;
+}
+
+.equation-text {
+    color: #263248;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.equation-reference {
+    color: var(--muted);
+    font-size: 11px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.calculation-comment {
+    margin: 11px 2px 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.performance-section {
+    padding: 22px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.performance-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.performance-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 520px;
+}
+
+.performance-table th {
+    padding: 13px 15px;
+    text-align: left;
+    background: #F8FAFC;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: .45px;
+    border-bottom: 1px solid var(--border);
+}
+
+.performance-table td {
+    padding: 13px 15px;
+    color: var(--text);
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+}
+
+.performance-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.performance-table td:nth-child(2) {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--indigo-dark);
+}
+
+.conclusion-box {
+    padding: 18px 20px;
+    display: grid;
+    gap: 13px;
+    background: #F5F7FF;
+    border: 1px solid #E2E7FF;
+    border-radius: 10px;
+}
+
+.conclusion-item {
+    color: #344054;
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.conclusion-item b {
+    color: var(--indigo-dark);
+}
+
+.calculs-empty {
+    padding: 35px 24px;
+    text-align: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.calculs-empty h2 {
+    margin: 0 0 9px;
+    color: var(--text);
+    font-size: 19px;
+}
+
+.calculs-empty p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.calculs-empty a {
+    color: var(--indigo);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.print-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+@media(max-width: 700px) {
+    .report-top {
+        padding: 21px 18px;
+    }
+
+    .system-summary {
+        padding: 14px 18px;
+    }
+
+    .report-body {
+        padding: 8px 18px 22px;
+    }
+
+    .equation-line {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+    }
+}
+
+@media print {
+    .site-header,
+    .noprint,
+    .calculs-heading {
+        display: none !important;
+    }
+
+    body,
+    html {
+        background: #fff !important;
+    }
+
+    .page,
+    .calculs-page {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .report {
+        border: 0;
+        box-shadow: none;
+        border-radius: 0;
+    }
+
+    .report-top,
+    .system-summary,
+    .equation-line,
+    .conclusion-box,
+    .performance-table th {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .calculation-section,
+    .performance-section,
+    .conclusion-box {
+        break-inside: avoid;
+    }
+}
 </style>
 {% endblock %}
+
 {% block content %}
-{% if error %}<div class="err" role="alert">{{ error }}</div>{% endif %}
-{% if result %}
-<article class="doc">
-<div style="display:flex;justify-content:space-between;align-items:center" class="noprint"><span></span><button type="button" class="btn ghost" onclick="window.print()">Imprimer / PDF</button></div>
-<span class="lbl">Rapport d’analyse</span>
-<h1>Système d’ordre {{ result.identification.1.1 }}</h1>
-<div class="eq"><span>{{ result.calculs.0.lignes.0.t }}</span><span class="n">entrée : {{ result.input_name|lower }}</span></div>
-{% for s in result.calculs %}
-<h2><span>{{ forloop.counter }}. {{ s.titre }}</span><span class="r">{{ s.resultat }}</span></h2>
-{% for l in s.lignes %}{% if not forloop.parentloop.first or not forloop.first %}
-<div class="eq"><span>{{ l.t }}</span><span class="n">({{ l.n }})</span></div>
-{% endif %}{% endfor %}
-{% if s.commentaire %}<p>{{ s.commentaire }}</p>{% endif %}
-{% endfor %}
-<h2><span>{{ result.calculs|length|add:1 }}. Récapitulatif des indicateurs</span></h2>
-<table><tr><th>Indicateur</th><th>Valeur</th><th>Méthode</th></tr>
-{% for label, value, method in result.performance %}<tr><td>{{ label }}</td><td>{{ value }}</td><td>{{ method }}</td></tr>{% endfor %}
-</table>
-<h2><span>{{ result.calculs|length|add:2 }}. Conclusion</span></h2>
-<div class="concl">{% for label, text in result.conclusion %}<div><b>{{ label }} :</b> {{ text }}</div>{% endfor %}</div>
-</article>
-{% elif not error %}
-<div class="p empty"><h2>Aucun calcul à afficher</h2><p>Lancez d’abord une simulation depuis la page <a href="{% url 'index' %}">Simulation</a>.</p></div>
-{% endif %}
+
+<div class="calculs-page">
+
+    {% if error %}
+    <div class="err" role="alert">
+        <strong>Erreur :</strong> {{ error }}
+    </div>
+    {% endif %}
+
+    {% if result %}
+
+    <div class="calculs-heading">
+        <div>
+            <span class="lbl">Analyse mathématique</span>
+            <h1>Calculs détaillés</h1>
+            <p>Déroulement des calculs et résultats du système étudié.</p>
+        </div>
+
+        <button type="button" class="btn ghost print-button noprint"
+                onclick="window.print()">
+            Imprimer / PDF
+        </button>
+    </div>
+
+    <article class="report">
+
+        <header class="report-top">
+            <span class="report-label">Rapport d’analyse</span>
+            <h2>Système d’ordre {{ result.identification.1.1 }}</h2>
+            <p class="report-subtitle">
+                Détail des opérations mathématiques effectuées par SysLab
+            </p>
+        </header>
+
+        <div class="system-summary">
+            <span class="equation">
+                {{ result.calculs.0.lignes.0.t }}
+            </span>
+            <span class="input-type">
+                Entrée : {{ result.input_name|lower }}
+            </span>
+        </div>
+
+        <div class="report-body">
+
+            {% for s in result.calculs %}
+            <section class="calculation-section">
+
+                <div class="section-heading">
+                    <div class="section-title">
+                        <span class="section-number">
+                            {{ forloop.counter|stringformat:"02d" }}
+                        </span>
+                        {{ s.titre }}
+                    </div>
+
+                    <span class="result-badge">
+                        {{ s.resultat }}
+                    </span>
+                </div>
+
+                {% for l in s.lignes %}
+                    {% if not forloop.parentloop.first or not forloop.first %}
+                    <div class="equation-line">
+                        <span class="equation-text">{{ l.t }}</span>
+                        <span class="equation-reference">({{ l.n }})</span>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+
+                {% if s.commentaire %}
+                <p class="calculation-comment">
+                    {{ s.commentaire }}
+                </p>
+                {% endif %}
+
+            </section>
+            {% endfor %}
+
+            <section class="performance-section">
+                <div class="section-heading">
+                    <div class="section-title">
+                        <span class="section-number">
+                            {{ result.calculs|length|add:1|stringformat:"02d" }}
+                        </span>
+                        Récapitulatif des indicateurs
+                    </div>
+                </div>
+
+                <div class="performance-table-wrap">
+                    <table class="performance-table">
+                        <thead>
+                            <tr>
+                                <th>Indicateur</th>
+                                <th>Valeur</th>
+                                <th>Méthode</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for label, value, method in result.performance %}
+                            <tr>
+                                <td>{{ label }}</td>
+                                <td>{{ value }}</td>
+                                <td>{{ method }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="calculation-section">
+                <div class="section-heading">
+                    <div class="section-title">
+                        <span class="section-number">
+                            {{ result.calculs|length|add:2|stringformat:"02d" }}
+                        </span>
+                        Conclusion
+                    </div>
+                </div>
+
+                <div class="conclusion-box">
+                    {% for label, text in result.conclusion %}
+                    <div class="conclusion-item">
+                        <b>{{ label }} :</b> {{ text }}
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+        </div>
+    </article>
+
+    {% elif not error %}
+
+    <div class="calculs-empty">
+        <h2>Aucun calcul à afficher</h2>
+        <p>
+            Lancez d’abord une simulation depuis la page
+            <a href="{% url 'index' %}">Simulation</a>.
+        </p>
+    </div>
+
+    {% endif %}
+
+</div>
+
 {% endblock %}

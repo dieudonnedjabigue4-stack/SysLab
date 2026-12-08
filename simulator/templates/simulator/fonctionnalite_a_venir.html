@@ -1,0 +1,112 @@
+
+{% extends "simulator/base.html" %}
+
+{% block title %}{{ titre }} - SysLab{% endblock %}
+
+{% block content %}
+
+<style>
+    .feature-container {
+        max-width: 950px;
+        margin: 35px auto;
+    }
+
+    .feature-card {
+        background: #fff;
+        border: 1px solid #E1E6EF;
+        border-radius: 14px;
+        padding: 40px;
+        text-align: center;
+        box-shadow: 0 3px 14px rgba(22,34,51,.05);
+    }
+
+    .feature-icon {
+        width: 68px;
+        height: 68px;
+        margin: 0 auto 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 18px;
+        background: #EEF0FF;
+        color: #4F46E5;
+        font-size: 30px;
+    }
+
+    .feature-card h1 {
+        margin: 0 0 14px;
+        color: #182230;
+        font-size: 28px;
+    }
+
+    .feature-card p {
+        max-width: 650px;
+        margin: 0 auto;
+        color: #687386;
+        font-size: 15px;
+        line-height: 1.8;
+    }
+
+    .feature-badge {
+        display: inline-block;
+        margin-top: 25px;
+        padding: 8px 15px;
+        border-radius: 20px;
+        background: #FFF7ED;
+        color: #C2410C;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .feature-back {
+        display: inline-flex;
+        margin-top: 25px;
+        padding: 11px 20px;
+        border-radius: 7px;
+        background: #4F46E5;
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13px;
+    }
+
+    .feature-back:hover {
+        background: #3730A3;
+    }
+
+    @media(max-width:600px) {
+        .feature-card {
+            padding: 28px 18px;
+        }
+
+        .feature-card h1 {
+            font-size: 23px;
+        }
+    }
+</style>
+
+<div class="feature-container">
+    <section class="feature-card">
+
+        <div class="feature-icon" aria-hidden="true">
+            ⚙
+        </div>
+
+        <h1>{{ titre }}</h1>
+
+        <p>{{ description }}</p>
+
+        <span class="feature-badge">
+            Fonctionnalité en préparation
+        </span>
+
+        <br>
+
+        <a href="{% url 'index' %}" class="feature-back">
+            Retour à la simulation
+        </a>
+
+    </section>
+</div>
+
+{% endblock %}

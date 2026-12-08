@@ -1,0 +1,496 @@
+
+{% extends "simulator/base.html" %}
+
+{% block title %}Analyse fréquentielle - SysLab{% endblock %}
+
+{% block extra_style %}
+<style>
+.frequentiel-container {
+    max-width: 1150px;
+    margin: 0 auto;
+}
+
+.page-heading {
+    margin-bottom: 25px;
+}
+
+.page-heading h1 {
+    margin: 0 0 8px;
+    color: #182230;
+    font-size: 27px;
+}
+
+.page-heading p {
+    margin: 0;
+    color: #687386;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.frequency-card {
+    background: #fff;
+    border: 1px solid #E1E6EF;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(22,34,51,.04);
+}
+
+.frequency-card h2 {
+    margin: 0 0 12px;
+    color: #26334A;
+    font-size: 17px;
+}
+
+.frequency-card p {
+    color: #687386;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.frequency-formula {
+    padding: 18px;
+    margin-top: 15px;
+    background: #F5F6FF;
+    border: 1px solid #E1E4FF;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 18px;
+    color: #3730A3;
+}
+
+.frequency-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.frequency-item {
+    background: #FAFBFD;
+    border: 1px solid #E1E6EF;
+    border-radius: 9px;
+    padding: 18px;
+}
+
+.frequency-item h3 {
+    margin: 0 0 8px;
+    color: #3730A3;
+    font-size: 15px;
+}
+
+.frequency-item p {
+    margin: 0;
+}
+
+.frequency-image {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    margin: 15px auto 0;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.frequency-status {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #EEF2FF;
+    color: #3730A3;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.frequency-empty {
+    padding: 22px;
+    text-align: center;
+    background: #F8FAFC;
+    border: 1px dashed #CBD5E1;
+    border-radius: 9px;
+    color: #687386;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.frequency-error {
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    border: 1px solid #FECACA;
+    border-radius: 9px;
+    background: #FEF2F2;
+    color: #991B1B;
+}
+
+.frequency-link {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 10px 15px;
+    border-radius: 8px;
+    background: #4F46E5;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.frequency-link:hover {
+    background: #4338CA;
+}
+
+.frequency-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.frequency-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+.frequency-table th {
+    padding: 13px 15px;
+    background: #F5F6FF;
+    color: #3730A3;
+    text-align: left;
+    font-weight: 700;
+    border-bottom: 1px solid #E1E6EF;
+}
+
+.frequency-table td {
+    padding: 13px 15px;
+    border-bottom: 1px solid #E9EDF3;
+    color: #475467;
+}
+
+.frequency-table tr:last-child td {
+    border-bottom: none;
+}
+
+.frequency-table td:last-child {
+    color: #182230;
+    font-weight: 600;
+}
+
+.frequency-note {
+    padding: 14px 16px;
+    margin-top: 18px;
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 8px;
+    color: #92400E;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+@media(max-width:750px) {
+    .frequency-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .frequency-card {
+        padding: 17px;
+    }
+
+    .page-heading h1 {
+        font-size: 23px;
+    }
+
+    .frequency-table {
+        min-width: 450px;
+    }
+}
+
+@media print {
+    .frequency-card {
+        box-shadow: none;
+        break-inside: avoid;
+    }
+
+    .frequency-link {
+        display: none;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="frequentiel-container">
+
+    <div class="page-heading">
+        <h1>Analyse fréquentielle</h1>
+        <p>
+            Étude du comportement des systèmes linéaires
+            en fonction de la fréquence.
+        </p>
+    </div>
+
+    {% if error %}
+    <div class="frequency-error" role="alert">
+        <strong>Erreur :</strong> {{ error }}
+    </div>
+    {% endif %}
+
+
+    <!-- 1. PRESENTATION GENERALE -->
+
+    <section class="frequency-card">
+        <h2>1. Présentation générale</h2>
+
+        <p>
+            L'analyse fréquentielle permet d'étudier comment un système
+            réagit aux signaux sinusoïdaux de différentes fréquences.
+            Elle permet notamment d'évaluer le gain et le déphasage
+            du système.
+        </p>
+
+        <div class="frequency-formula">
+            H(jω) = G(jω) × e<sup>jφ(ω)</sup>
+        </div>
+    </section>
+
+
+    {% if result %}
+
+    <!-- 2. BODE -->
+
+    <section class="frequency-card">
+        <h2>2. Diagramme de Bode</h2>
+
+        <p>
+            Le diagramme de Bode présente deux courbes :
+            le gain en décibels et la phase en degrés,
+            en fonction de la pulsation.
+        </p>
+
+        {% if result.images.bode %}
+        <img
+            class="frequency-image"
+            src="{{ result.images.bode }}"
+            alt="Diagramme de Bode du système"
+        >
+        {% else %}
+        <div class="frequency-empty">
+            Le diagramme de Bode n'a pas été généré.
+        </div>
+        {% endif %}
+    </section>
+
+
+    <!-- 3. NYQUIST -->
+
+    <section class="frequency-card">
+        <h2>3. Diagramme de Nyquist</h2>
+
+        <p>
+            Le diagramme de Nyquist représente la réponse
+            fréquentielle dans le plan complexe.
+            Il permet notamment d'étudier la stabilité
+            des systèmes en boucle fermée.
+        </p>
+
+        {% if result.images.nyquist %}
+        <img
+            class="frequency-image"
+            src="{{ result.images.nyquist }}"
+            alt="Diagramme de Nyquist du système"
+        >
+        {% else %}
+        <div class="frequency-empty">
+            Le diagramme de Nyquist n'a pas été généré.
+        </div>
+        {% endif %}
+    </section>
+
+
+    <!-- 4. BLACK-NICHOLS -->
+
+    <section class="frequency-card">
+        <h2>4. Diagramme de Black-Nichols</h2>
+
+        <p>
+            Le diagramme de Black-Nichols représente le gain
+            en décibels en fonction de la phase.
+            Il permet d'étudier les performances et les réserves
+            de stabilité du système.
+        </p>
+
+        {% if result.images.nichols %}
+        <img
+            class="frequency-image"
+            src="{{ result.images.nichols }}"
+            alt="Diagramme de Black-Nichols du système"
+        >
+        {% else %}
+        <div class="frequency-empty">
+            Le diagramme de Black-Nichols n'a pas été généré.
+        </div>
+        {% endif %}
+    </section>
+
+
+    <!-- 5. RESULTATS NUMERIQUES -->
+
+    <section class="frequency-card">
+        <h2>5. Résultats numériques de l'analyse fréquentielle</h2>
+
+        <p>
+            Les indicateurs suivants sont calculés automatiquement
+            à partir de la fonction de transfert du système.
+        </p>
+
+        {% if result.frequency_metrics %}
+
+        <div class="frequency-table-wrapper">
+            <table class="frequency-table">
+                <thead>
+                    <tr>
+                        <th>Paramètre</th>
+                        <th>Valeur calculée</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for nom, valeur in result.frequency_metrics %}
+                    <tr>
+                        <td>{{ nom }}</td>
+                        <td>{{ valeur }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="frequency-status">
+            Analyse fréquentielle calculée
+        </div>
+
+        <div class="frequency-note">
+            <strong>Remarque :</strong>
+            les fréquences caractéristiques sont estimées sur la plage
+            de pulsations étudiée. Les marges de gain et de phase
+            concernent la fonction de transfert en boucle ouverte.
+            Leur interprétation en boucle fermée suppose un retour
+            unitaire négatif.
+        </div>
+
+        {% else %}
+
+        <div class="frequency-empty">
+            Les indicateurs numériques ne sont pas disponibles.
+            Vérifiez que le fichier calculations.py a bien été mis à jour
+            et relancez une simulation.
+        </div>
+
+        {% endif %}
+    </section>
+
+
+    {% else %}
+
+    <!-- AUCUNE SIMULATION -->
+
+    <section class="frequency-card">
+        <h2>2. Analyse fréquentielle</h2>
+
+        <div class="frequency-empty">
+            <h3>Aucune simulation disponible</h3>
+
+            <p>
+                Effectuez d'abord une simulation pour afficher
+                les diagrammes de Bode, Nyquist, Black-Nichols
+                et les indicateurs numériques.
+            </p>
+
+            <a class="frequency-link" href="{% url 'index' %}">
+                Aller à la simulation
+            </a>
+        </div>
+    </section>
+
+    {% endif %}
+
+
+    <!-- 6. EXPLICATION DES PARAMETRES -->
+
+    <section class="frequency-card">
+        <h2>6. Comprendre les paramètres fréquentiels</h2>
+
+        <div class="frequency-grid">
+
+            <article class="frequency-item">
+                <h3>Gain</h3>
+                <p>
+                    Mesure l'amplification ou l'atténuation
+                    du signal par le système.
+                </p>
+            </article>
+
+            <article class="frequency-item">
+                <h3>Déphasage</h3>
+                <p>
+                    Mesure le décalage de phase entre
+                    le signal d'entrée et le signal de sortie.
+                </p>
+            </article>
+
+            <article class="frequency-item">
+                <h3>Fréquence de coupure</h3>
+                <p>
+                    Fréquence à laquelle le gain atteint
+                    le seuil de coupure de −3 dB
+                    par rapport au gain maximal.
+                </p>
+            </article>
+
+            <article class="frequency-item">
+                <h3>Bande passante</h3>
+                <p>
+                    Intervalle de fréquences transmis par le système
+                    selon le critère de coupure retenu.
+                </p>
+            </article>
+
+            <article class="frequency-item">
+                <h3>Fréquence de résonance</h3>
+                <p>
+                    Fréquence à laquelle le gain atteint
+                    son maximum sur la plage étudiée.
+                </p>
+            </article>
+
+            <article class="frequency-item">
+                <h3>Marge de gain</h3>
+                <p>
+                    Indique la réserve de gain avant
+                    la limite de stabilité.
+                </p>
+            </article>
+
+            <article class="frequency-item">
+                <h3>Marge de phase</h3>
+                <p>
+                    Indique la réserve de phase avant
+                    la limite de stabilité.
+                </p>
+            </article>
+
+            <article class="frequency-item">
+                <h3>Pulsation de recouvrement</h3>
+                <p>
+                    Pulsation à laquelle le gain ou la phase
+                    atteint respectivement 0 dB ou −180°.
+                </p>
+            </article>
+
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}

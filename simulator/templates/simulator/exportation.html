@@ -1,0 +1,74 @@
+
+{% extends "simulator/base.html" %}
+
+{% block content %}
+<div class="container py-4">
+
+    <h1>Exportation des résultats</h1>
+    <p>
+        Cette rubrique permettra d'exporter les résultats des simulations
+        réalisées avec SysLab.
+    </p>
+
+    <div class="row g-4 mt-3">
+
+        <div class="col-md-6">
+            <div class="card p-3 h-100">
+                <h2>Rapport PDF</h2>
+                <p>
+                    Génération d'un rapport complet contenant les données,
+                    les calculs, les graphiques et les conclusions.
+                </p>
+                <span class="badge bg-secondary">À développer</span>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card p-3 h-100">
+                <h2>Exportation des graphiques</h2>
+                <p>
+                    Enregistrement des courbes de réponse sous forme
+                    d'images pour les rapports et présentations.
+                </p>
+                <span class="badge bg-secondary">À développer</span>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card p-3 h-100">
+                <h2>Exportation des données</h2>
+                <p>
+                    Exportation des coefficients, indicateurs et résultats
+                    numériques dans des formats exploitables.
+                </p>
+                <span class="badge bg-secondary">À développer</span>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card p-3 h-100">
+                <h2>Rapport pédagogique</h2>
+                <p>
+                    Présentation des étapes de calcul, des explications
+                    et de l'interprétation des résultats.
+                </p>
+                <span class="badge bg-secondary">À développer</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="alert alert-info mt-4">
+        <strong>Objectif :</strong>
+        produire des documents clairs, professionnels et faciles
+        à exploiter dans les travaux universitaires.
+    </div>
+
+    <div class="alert alert-warning">
+        Les fonctions d'exportation seront reliées aux résultats réels
+        du simulateur. Les fichiers générés devront être validés
+        et enregistrés de manière sécurisée.
+    </div>
+
+</div>
+{% endblock %}

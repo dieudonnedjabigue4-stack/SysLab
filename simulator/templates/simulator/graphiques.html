@@ -1,20 +1,350 @@
+
 {% extends "simulator/base.html" %}
+
 {% block title %}Graphiques - SysLab{% endblock %}
+
 {% block extra_style %}
-<style>.g{margin-bottom:16px}.g img{width:100%;max-width:900px;height:auto;display:block;margin-top:10px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media (max-width:900px){.two{grid-template-columns:1fr}}</style>
+<style>
+.graph-page {
+    margin-bottom: 24px;
+}
+
+.graph-page h1 {
+    margin: 0 0 6px;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.graph-page p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.graph-section-title {
+    margin: 28px 0 14px;
+    color: var(--text);
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.graph-card {
+    min-width: 0;
+    margin-bottom: 18px;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+}
+
+.graph-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.graph-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #EEF2FF;
+    color: var(--indigo);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.graph-title {
+    margin: 0;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.graph-description {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.graph-image {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    border-radius: 7px;
+    background: #fff;
+}
+
+.graph-image-primary {
+    max-width: 1050px;
+}
+
+.graph-image-pz {
+    max-width: 600px;
+}
+
+.graph-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+}
+
+.graph-grid .graph-card {
+    margin-bottom: 0;
+}
+
+.graph-empty {
+    padding: 42px 24px;
+    text-align: center;
+    background: #fff;
+    border: 1px dashed #CBD5E1;
+    border-radius: 12px;
+}
+
+.graph-empty-icon {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.graph-empty h2 {
+    margin: 0 0 8px;
+    color: var(--text);
+    font-size: 17px;
+}
+
+.graph-empty p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.graph-empty a {
+    color: var(--indigo);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.graph-error {
+    margin-bottom: 18px;
+}
+
+@media (max-width: 900px) {
+    .graph-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .graph-page h1 {
+        font-size: 22px;
+    }
+
+    .graph-card {
+        padding: 14px;
+    }
+}
+
+@media print {
+    .graph-card {
+        box-shadow: none;
+        break-inside: avoid;
+    }
+}
+</style>
 {% endblock %}
+
 {% block content %}
-<h1 style="margin:0 0 4px;font-size:24px">Graphiques du système</h1>
-<p style="margin:0 0 16px;color:var(--muted);font-size:14px">Réponses temporelles et carte des pôles et zéros.</p>
-{% if error %}<div class="err" role="alert">{{ error }}</div>{% endif %}
-{% if result %}
-<section class="p pad g"><span class="lbl">Réponse à l’entrée choisie</span><img src="{{ result.images.selected }}" alt="Réponse à l’entrée choisie"></section>
-<div class="two">
-<section class="p pad g"><span class="lbl">Réponse impulsionnelle idéale</span><img src="{{ result.images.impulse }}" alt="Réponse impulsionnelle"></section>
-<section class="p pad g"><span class="lbl">Réponse à une impulsion rectangulaire</span><img src="{{ result.images.pulse }}" alt="Réponse à une impulsion rectangulaire"></section>
+
+<header class="graph-page">
+    <h1>Graphiques du système</h1>
+    <p>
+        Visualisez les réponses temporelles et fréquentielles
+        de votre système ainsi que ses pôles et ses zéros.
+    </p>
+</header>
+
+{% if error %}
+<div class="err graph-error" role="alert">
+    <strong>Erreur :</strong> {{ error }}
 </div>
-<section class="p pad g"><span class="lbl">Carte des pôles et zéros</span><img src="{{ result.images.pz }}" alt="Carte des pôles et zéros" style="max-width:520px"></section>
-{% elif not error %}
-<div class="p empty"><h2>Aucun graphique disponible</h2><p>Lancez d’abord une simulation depuis la page <a href="{% url 'index' %}">Simulation</a>.</p></div>
 {% endif %}
+
+{% if result %}
+
+<h2 class="graph-section-title">Analyse temporelle</h2>
+
+<section class="graph-card">
+    <div class="graph-card-header">
+        <span class="graph-number">01</span>
+        <div>
+            <h2 class="graph-title">Réponse à l’entrée choisie</h2>
+            <p class="graph-description">
+                Évolution de la sortie en fonction du temps.
+            </p>
+        </div>
+    </div>
+
+    {% if result.images.selected %}
+    <img class="graph-image graph-image-primary"
+         src="{{ result.images.selected }}"
+         alt="Réponse à l’entrée choisie">
+    {% endif %}
+</section>
+
+<div class="graph-grid">
+
+    <section class="graph-card">
+        <div class="graph-card-header">
+            <span class="graph-number">02</span>
+            <div>
+                <h2 class="graph-title">Réponse impulsionnelle idéale</h2>
+                <p class="graph-description">
+                    Réaction du système à une impulsion idéale.
+                </p>
+            </div>
+        </div>
+
+        {% if result.images.impulse %}
+        <img class="graph-image"
+             src="{{ result.images.impulse }}"
+             alt="Réponse impulsionnelle">
+        {% endif %}
+    </section>
+
+    <section class="graph-card">
+        <div class="graph-card-header">
+            <span class="graph-number">03</span>
+            <div>
+                <h2 class="graph-title">
+                    Réponse à une impulsion rectangulaire
+                </h2>
+                <p class="graph-description">
+                    Réaction du système à une impulsion de durée limitée.
+                </p>
+            </div>
+        </div>
+
+        {% if result.images.pulse %}
+        <img class="graph-image"
+             src="{{ result.images.pulse }}"
+             alt="Réponse à une impulsion rectangulaire">
+        {% endif %}
+    </section>
+
+</div>
+
+<section class="graph-card" style="margin-top:18px">
+    <div class="graph-card-header">
+        <span class="graph-number">04</span>
+        <div>
+            <h2 class="graph-title">Carte des pôles et des zéros</h2>
+            <p class="graph-description">
+                Position des pôles et des zéros dans le plan complexe.
+            </p>
+        </div>
+    </div>
+
+    {% if result.images.pz %}
+    <img class="graph-image graph-image-pz"
+         src="{{ result.images.pz }}"
+         alt="Carte des pôles et des zéros">
+    {% endif %}
+</section>
+
+<h2 class="graph-section-title">Analyse fréquentielle</h2>
+
+<div class="graph-grid">
+
+    <section class="graph-card">
+        <div class="graph-card-header">
+            <span class="graph-number">05</span>
+            <div>
+                <h2 class="graph-title">Diagramme de Bode</h2>
+                <p class="graph-description">
+                    Évolution du gain en décibels et de la phase
+                    en fonction de la fréquence.
+                </p>
+            </div>
+        </div>
+
+        {% if result.images.bode %}
+        <img class="graph-image"
+             src="{{ result.images.bode }}"
+             alt="Diagramme de Bode">
+        {% else %}
+        <p>Diagramme de Bode non disponible pour cette simulation.</p>
+        {% endif %}
+    </section>
+
+    <section class="graph-card">
+        <div class="graph-card-header">
+            <span class="graph-number">06</span>
+            <div>
+                <h2 class="graph-title">Diagramme de Nyquist</h2>
+                <p class="graph-description">
+                    Trajectoire de la réponse fréquentielle dans
+                    le plan complexe.
+                </p>
+            </div>
+        </div>
+
+        {% if result.images.nyquist %}
+        <img class="graph-image"
+             src="{{ result.images.nyquist }}"
+             alt="Diagramme de Nyquist">
+        {% else %}
+        <p>Diagramme de Nyquist non disponible pour cette simulation.</p>
+        {% endif %}
+    </section>
+
+</div>
+
+<section class="graph-card" style="margin-top:18px">
+    <div class="graph-card-header">
+        <span class="graph-number">07</span>
+        <div>
+            <h2 class="graph-title">Diagramme de Black-Nichols</h2>
+            <p class="graph-description">
+                Relation entre le gain en décibels et la phase
+                de la réponse fréquentielle.
+            </p>
+        </div>
+    </div>
+
+    {% if result.images.nichols %}
+    <img class="graph-image"
+         src="{{ result.images.nichols }}"
+         alt="Diagramme de Black-Nichols">
+    {% else %}
+    <p>Diagramme de Black-Nichols non disponible pour cette simulation.</p>
+    {% endif %}
+</section>
+
+{% elif not error %}
+
+<div class="graph-empty">
+    <div class="graph-empty-icon">⌁</div>
+    <h2>Aucun graphique disponible</h2>
+    <p>
+        Lancez d’abord une simulation pour afficher les graphiques
+        de votre système.
+        <br>
+        <a href="{% url 'index' %}">
+            Accéder à la simulation
+        </a>
+    </p>
+</div>
+
+{% endif %}
+
 {% endblock %}

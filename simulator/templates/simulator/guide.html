@@ -1,0 +1,640 @@
+
+{% extends "simulator/base.html" %}
+
+{% block content %}
+
+<style>
+    .guide-container {
+        max-width: 1150px;
+        margin: auto;
+        padding: 25px 15px;
+        color: #1e293b;
+    }
+
+    .guide-header {
+        background: linear-gradient(135deg, #123b70, #2563eb);
+        color: white;
+        padding: 35px;
+        border-radius: 14px;
+        margin-bottom: 25px;
+    }
+
+    .guide-header h1 {
+        font-size: 30px;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .guide-header p {
+        line-height: 1.7;
+        margin-bottom: 0;
+    }
+
+    .guide-nav {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+
+    .guide-nav h2 {
+        font-size: 19px;
+        margin-bottom: 12px;
+        color: #123b70;
+    }
+
+    .guide-nav a {
+        display: block;
+        padding: 7px 0;
+        color: #2563eb;
+        text-decoration: none;
+    }
+
+    .guide-nav a:hover {
+        text-decoration: underline;
+    }
+
+    .guide-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.035);
+        scroll-margin-top: 25px;
+    }
+
+    .guide-card h2 {
+        color: #123b70;
+        font-size: 21px;
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+    .guide-card h3 {
+        color: #1d4ed8;
+        font-size: 17px;
+        margin-top: 18px;
+    }
+
+    .guide-card p,
+    .guide-card li {
+        line-height: 1.8;
+    }
+
+    .formula {
+        background: #eff6ff;
+        border-left: 4px solid #2563eb;
+        padding: 15px;
+        border-radius: 7px;
+        margin: 15px 0;
+        overflow-x: auto;
+        text-align: center;
+    }
+
+    .guide-tip {
+        background: #f0fdf4;
+        border-left: 4px solid #16a34a;
+        padding: 15px;
+        border-radius: 7px;
+        margin-top: 18px;
+    }
+
+    .guide-warning {
+        background: #fff7ed;
+        border-left: 4px solid #f97316;
+        padding: 15px;
+        border-radius: 7px;
+        margin-top: 18px;
+    }
+
+    .guide-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+
+    .guide-table th,
+    .guide-table td {
+        border: 1px solid #e2e8f0;
+        padding: 12px;
+        text-align: left;
+    }
+
+    .guide-table th {
+        background: #eff6ff;
+        color: #123b70;
+    }
+
+    .guide-table tr:nth-child(even) {
+        background: #f8fafc;
+    }
+
+    @media(max-width: 650px) {
+        .guide-header {
+            padding: 23px;
+        }
+
+        .guide-header h1 {
+            font-size: 24px;
+        }
+
+        .guide-card {
+            padding: 18px;
+        }
+    }
+</style>
+
+
+<div class="guide-container">
+
+    <!-- EN-TÊTE -->
+    <div class="guide-header">
+        <h1>Guide d'utilisation de SysLab</h1>
+
+        <p>
+            Bienvenue dans la documentation pédagogique de SysLab.
+            Ce guide vous accompagne dans l'utilisation du simulateur
+            de systèmes linéaires et dans l'interprétation des résultats.
+        </p>
+    </div>
+
+
+    <!-- SOMMAIRE -->
+    <div class="guide-nav">
+        <h2>Sommaire</h2>
+
+        <a href="#presentation">1. Présentation de SysLab</a>
+        <a href="#fonction-transfert">2. Saisir une fonction de transfert</a>
+        <a href="#simulation">3. Lancer une simulation</a>
+        <a href="#reponses">4. Comprendre les réponses temporelles</a>
+        <a href="#graphiques">5. Interpréter les graphiques</a>
+        <a href="#frequentiel">6. Analyse fréquentielle</a>
+        <a href="#indicateurs">7. Indicateurs de performance</a>
+        <a href="#stabilite">8. Comprendre la stabilité</a>
+        <a href="#correcteurs">9. Utiliser les correcteurs</a>
+        <a href="#comparaison">10. Comparer deux systèmes</a>
+        <a href="#conseils">11. Conseils d'utilisation</a>
+    </div>
+
+
+    <!-- 1. PRÉSENTATION -->
+    <section class="guide-card" id="presentation">
+        <h2>1. Présentation de SysLab</h2>
+
+        <p>
+            SysLab est un simulateur pédagogique destiné à l'étude
+            des systèmes linéaires. Il permet de représenter
+            mathématiquement un système et d'observer son comportement.
+        </p>
+
+        <p>Les principales fonctionnalités sont :</p>
+
+        <ul>
+            <li>La simulation des réponses temporelles.</li>
+            <li>L'affichage des graphiques.</li>
+            <li>Le calcul des indicateurs de performance.</li>
+            <li>L'analyse de la stabilité.</li>
+            <li>L'étude fréquentielle.</li>
+            <li>L'application de correcteurs.</li>
+            <li>La comparaison de plusieurs systèmes.</li>
+        </ul>
+    </section>
+
+
+    <!-- 2. FONCTION DE TRANSFERT -->
+    <section class="guide-card" id="fonction-transfert">
+        <h2>2. Saisir une fonction de transfert</h2>
+
+        <p>
+            Une fonction de transfert représente la relation entre
+            la sortie et l'entrée d'un système linéaire invariant
+            dans le temps, dans le domaine de Laplace et sous
+            les conditions initiales nulles.
+        </p>
+
+        <p><strong>Forme générale :</strong></p>
+
+        <div class="formula">
+            \[
+            H(p)=\frac{N(p)}{D(p)}
+            \]
+        </div>
+
+        <p>
+            Le numérateur et le dénominateur sont des polynômes
+            en fonction de la variable de Laplace \(p\).
+        </p>
+
+        <h3>Exemple</h3>
+
+        <div class="formula">
+            \[
+            H(p)=\frac{2}{p^2+3p+2}
+            \]
+        </div>
+
+        <p>Dans SysLab, saisissez :</p>
+
+        <table class="guide-table">
+            <thead>
+                <tr>
+                    <th>Champ</th>
+                    <th>Valeurs à saisir</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Numérateur</td>
+                    <td>2</td>
+                </tr>
+                <tr>
+                    <td>Dénominateur</td>
+                    <td>1, 3, 2</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="guide-tip">
+            <strong>À retenir :</strong>
+            les coefficients doivent être saisis dans l'ordre
+            décroissant des puissances de \(p\).
+        </div>
+    </section>
+
+
+    <!-- 3. SIMULATION -->
+    <section class="guide-card" id="simulation">
+        <h2>3. Lancer une simulation</h2>
+
+        <p>Pour effectuer une simulation :</p>
+
+        <ol>
+            <li>Ouvrez la rubrique Simulation.</li>
+            <li>Saisissez les coefficients du numérateur.</li>
+            <li>Saisissez les coefficients du dénominateur.</li>
+            <li>Choisissez le type d'entrée.</li>
+            <li>Indiquez la durée de simulation.</li>
+            <li>Lancez le calcul.</li>
+            <li>Consultez les graphiques et les résultats.</li>
+        </ol>
+
+        <div class="guide-warning">
+            <strong>Attention :</strong>
+            vérifiez les coefficients avant de lancer la simulation.
+            Un mauvais coefficient peut modifier complètement
+            le comportement du système.
+        </div>
+    </section>
+
+
+    <!-- 4. RÉPONSES TEMPORELLES -->
+    <section class="guide-card" id="reponses">
+        <h2>4. Comprendre les réponses temporelles</h2>
+
+        <p>
+            Une réponse temporelle montre comment la sortie d'un
+            système évolue au cours du temps lorsqu'une entrée
+            particulière lui est appliquée.
+        </p>
+
+        <h3>4.1 Réponse indicielle</h3>
+
+        <p>
+            La réponse indicielle est la réponse du système
+            lorsqu'on lui applique une entrée en échelon.
+        </p>
+
+        <div class="formula">
+            \[
+            u(t)=1(t)
+            \]
+        </div>
+
+        <h3>4.2 Réponse impulsionnelle</h3>
+
+        <p>
+            La réponse impulsionnelle correspond à la réponse
+            du système lorsqu'il reçoit une impulsion.
+            Elle permet d'étudier sa dynamique.
+        </p>
+
+        <div class="formula">
+            \[
+            u(t)=\delta(t)
+            \]
+        </div>
+
+        <h3>4.3 Réponse à une rampe</h3>
+
+        <p>
+            Une rampe est une entrée qui augmente linéairement
+            avec le temps.
+        </p>
+
+        <div class="formula">
+            \[
+            u(t)=t\,1(t)
+            \]
+        </div>
+    </section>
+
+
+    <!-- 5. GRAPHIQUES -->
+    <section class="guide-card" id="graphiques">
+        <h2>5. Interpréter les graphiques</h2>
+
+        <p>
+            Les graphiques permettent d'observer le comportement
+            dynamique du système.
+        </p>
+
+        <ul>
+            <li>
+                <strong>La rapidité :</strong>
+                indique à quelle vitesse le système réagit.
+            </li>
+
+            <li>
+                <strong>Les oscillations :</strong>
+                montrent les variations de la sortie autour
+                de sa valeur d'équilibre.
+            </li>
+
+            <li>
+                <strong>Le dépassement :</strong>
+                indique si la sortie dépasse sa valeur finale.
+            </li>
+
+            <li>
+                <strong>La valeur finale :</strong>
+                correspond à la valeur atteinte par la sortie
+                lorsque le régime permanent est établi.
+            </li>
+        </ul>
+
+        <div class="guide-tip">
+            Un système qui atteint rapidement sa valeur finale,
+            sans oscillations excessives, peut présenter
+            de bonnes performances temporelles.
+        </div>
+    </section>
+
+
+    <!-- 6. ANALYSE FRÉQUENTIELLE -->
+    <section class="guide-card" id="frequentiel">
+        <h2>6. Analyse fréquentielle</h2>
+
+        <p>
+            L'analyse fréquentielle permet d'étudier le comportement
+            d'un système lorsqu'il est soumis à des signaux
+            de différentes fréquences.
+        </p>
+
+        <h3>Diagramme de Bode</h3>
+
+        <p>
+            Il représente le gain et la phase du système
+            en fonction de la fréquence.
+        </p>
+
+        <h3>Diagramme de Nyquist</h3>
+
+        <p>
+            Il représente la réponse fréquentielle dans le plan
+            complexe. Il peut être utilisé pour étudier
+            la stabilité d'un système en boucle fermée.
+        </p>
+
+        <h3>Diagramme de Nichols</h3>
+
+        <p>
+            Il représente la phase en fonction du gain
+            en décibels.
+        </p>
+
+        <div class="guide-tip">
+            Ces trois représentations permettent d'étudier
+            les propriétés fréquentielles du système.
+        </div>
+    </section>
+
+
+    <!-- 7. INDICATEURS -->
+    <section class="guide-card" id="indicateurs">
+        <h2>7. Comprendre les indicateurs de performance</h2>
+
+        <table class="guide-table">
+            <thead>
+                <tr>
+                    <th>Indicateur</th>
+                    <th>Signification</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>Valeur finale</td>
+                    <td>Valeur atteinte en régime permanent.</td>
+                </tr>
+
+                <tr>
+                    <td>Erreur statique</td>
+                    <td>Écart permanent entre la consigne et la sortie.</td>
+                </tr>
+
+                <tr>
+                    <td>Dépassement</td>
+                    <td>Amplitude maximale au-dessus de la valeur finale.</td>
+                </tr>
+
+                <tr>
+                    <td>Instant du pic</td>
+                    <td>Moment où la sortie atteint son maximum.</td>
+                </tr>
+
+                <tr>
+                    <td>Temps de montée</td>
+                    <td>Durée nécessaire pour atteindre une partie définie de la valeur finale.</td>
+                </tr>
+
+                <tr>
+                    <td>Temps de réponse à 2 %</td>
+                    <td>Durée nécessaire pour entrer dans une bande de ±2 % autour de la valeur finale et y rester.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+
+    <!-- 8. STABILITÉ -->
+    <section class="guide-card" id="stabilite">
+        <h2>8. Comprendre la stabilité</h2>
+
+        <p>
+            La stabilité est une propriété fondamentale
+            d'un système dynamique.
+        </p>
+
+        <p>
+            Pour un système linéaire continu, les pôles de la
+            fonction de transfert permettent notamment
+            d'étudier sa stabilité.
+        </p>
+
+        <ul>
+            <li>
+                <strong>Pôles à partie réelle négative :</strong>
+                le système est asymptotiquement stable si tous
+                ses pôles sont dans le demi-plan gauche.
+            </li>
+
+            <li>
+                <strong>Au moins un pôle à partie réelle positive :</strong>
+                le système est instable.
+            </li>
+
+            <li>
+                <strong>Pôles sur l'axe imaginaire :</strong>
+                une analyse complémentaire est nécessaire.
+            </li>
+        </ul>
+
+        <div class="guide-warning">
+            La stabilité ne doit pas être confondue avec la rapidité.
+            Un système stable peut être lent.
+        </div>
+    </section>
+
+
+    <!-- 9. CORRECTEURS -->
+    <section class="guide-card" id="correcteurs">
+        <h2>9. Utiliser les correcteurs</h2>
+
+        <p>
+            Un correcteur est utilisé pour modifier le comportement
+            d'un système afin d'améliorer certaines performances.
+        </p>
+
+        <h3>Correcteur P</h3>
+
+        <p>
+            Le correcteur proportionnel agit en fonction
+            de l'erreur instantanée.
+        </p>
+
+        <div class="formula">
+            \[
+            C(p)=K_p
+            \]
+        </div>
+
+        <h3>Correcteur PI</h3>
+
+        <p>
+            Le correcteur proportionnel-intégral associe
+            une action proportionnelle et une action intégrale.
+        </p>
+
+        <div class="formula">
+            \[
+            C(p)=K_p+\frac{K_i}{p}
+            \]
+        </div>
+
+        <h3>Correcteur PD</h3>
+
+        <p>
+            Le correcteur proportionnel-dérivé associe
+            une action proportionnelle et une action dérivée.
+        </p>
+
+        <div class="formula">
+            \[
+            C(p)=K_p+K_d p
+            \]
+        </div>
+
+        <h3>Correcteur PID</h3>
+
+        <p>
+            Le correcteur PID combine les trois actions :
+            proportionnelle, intégrale et dérivée.
+        </p>
+
+        <div class="formula">
+            \[
+            C(p)=K_p+\frac{K_i}{p}+K_d p
+            \]
+        </div>
+
+        <div class="guide-tip">
+            Les gains \(K_p\), \(K_i\) et \(K_d\) doivent être
+            réglés en fonction du comportement recherché.
+        </div>
+    </section>
+
+
+    <!-- 10. COMPARAISON -->
+    <section class="guide-card" id="comparaison">
+        <h2>10. Comparer deux systèmes</h2>
+
+        <p>
+            La rubrique Comparaison permet d'étudier les différences
+            entre deux systèmes linéaires.
+        </p>
+
+        <p>La comparaison peut notamment porter sur :</p>
+
+        <ul>
+            <li>Les réponses temporelles.</li>
+            <li>Les valeurs finales.</li>
+            <li>Les temps de montée.</li>
+            <li>Les dépassements.</li>
+            <li>Les temps de réponse.</li>
+            <li>La stabilité.</li>
+        </ul>
+
+        <p>
+            Elle permet de déterminer quel système présente
+            les caractéristiques les plus adaptées
+            aux performances recherchées.
+        </p>
+    </section>
+
+
+    <!-- 11. CONSEILS -->
+    <section class="guide-card" id="conseils">
+        <h2>11. Conseils d'utilisation</h2>
+
+        <ul>
+            <li>Vérifiez les coefficients avant chaque simulation.</li>
+            <li>Respectez l'ordre décroissant des puissances de \(p\).</li>
+            <li>Vérifiez la durée de simulation.</li>
+            <li>Analysez les graphiques avant de tirer une conclusion.</li>
+            <li>Ne confondez pas stabilité et rapidité.</li>
+            <li>Comparez les indicateurs pour évaluer les performances.</li>
+        </ul>
+
+        <div class="guide-tip">
+            <strong>Conseil final :</strong>
+            utilisez SysLab comme un outil d'apprentissage.
+            Comparez les résultats numériques et graphiques
+            avec les notions théoriques étudiées en cours.
+        </div>
+    </section>
+
+
+    <!-- FIN -->
+    <div class="alert alert-info mt-4">
+        <strong>SysLab – Simulateur de systèmes linéaires</strong>
+        <p class="mb-0">
+            Ce guide vous accompagne dans l'utilisation
+            des différentes fonctionnalités du simulateur.
+        </p>
+    </div>
+
+</div>
+
+{% endblock %}

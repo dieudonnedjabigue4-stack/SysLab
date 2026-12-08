@@ -1,0 +1,553 @@
+
+{% extends "simulator/base.html" %}
+
+{% block content %}
+
+<style>
+    .comparison-container {
+        max-width: 1150px;
+        margin: 25px auto;
+        padding: 20px;
+        color: #1e293b;
+    }
+
+    .page-header {
+        margin-bottom: 25px;
+    }
+
+    .page-header h1 {
+        font-size: 28px;
+        font-weight: 700;
+        color: #123b70;
+        margin-bottom: 8px;
+    }
+
+    .page-header p {
+        color: #64748b;
+        line-height: 1.6;
+    }
+
+    .comparison-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 22px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .comparison-card h2 {
+        font-size: 20px;
+        color: #123b70;
+        margin-bottom: 16px;
+    }
+
+    .system-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .system-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 18px;
+        overflow-wrap: anywhere;
+    }
+
+    .system-box h3 {
+        color: #1d4ed8;
+        margin-bottom: 12px;
+        font-size: 17px;
+    }
+
+    .system-box p {
+        margin: 8px 0;
+        line-height: 1.6;
+    }
+
+    .system-equation {
+        background: #eff6ff;
+        padding: 12px;
+        border-radius: 7px;
+        margin-top: 10px;
+        font-family: monospace;
+        overflow-wrap: anywhere;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        font-size: 15px;
+        box-sizing: border-box;
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .help-text {
+        color: #64748b;
+        font-size: 13px;
+        margin-top: 6px;
+    }
+
+    .btn-compare {
+        display: inline-block;
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 13px 22px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-compare:hover {
+        background: #1d4ed8;
+    }
+
+    .alert {
+        padding: 14px 16px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        line-height: 1.5;
+    }
+
+    .alert-error {
+        background: #fef2f2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+
+    .alert-success {
+        background: #f0fdf4;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+    }
+
+    .alert-info {
+        background: #eff6ff;
+        color: #1e40af;
+        border: 1px solid #bfdbfe;
+    }
+
+    .graph-container {
+        text-align: center;
+    }
+
+    .graph-container img {
+        display: block;
+        width: 100%;
+        max-width: 950px;
+        height: auto;
+        margin: 15px auto;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .comparison-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 500px;
+    }
+
+    .comparison-table th,
+    .comparison-table td {
+        padding: 13px;
+        border: 1px solid #e2e8f0;
+        text-align: left;
+    }
+
+    .comparison-table th {
+        background: #eff6ff;
+        color: #123b70;
+    }
+
+    .comparison-table tr:nth-child(even) {
+        background: #f8fafc;
+    }
+
+    .conclusion {
+        background: #f0fdf4;
+        border-left: 5px solid #16a34a;
+        padding: 18px;
+        border-radius: 8px;
+        line-height: 1.7;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 30px 15px;
+        color: #64748b;
+    }
+
+    @media (max-width: 700px) {
+        .system-grid,
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .comparison-container {
+            padding: 12px;
+        }
+
+        .comparison-card {
+            padding: 16px;
+        }
+    }
+</style>
+
+
+<div class="comparison-container">
+
+    <!-- EN-TÊTE -->
+    <div class="page-header">
+        <h1>Comparaison des systèmes</h1>
+        <p>
+            Comparez les performances de deux systèmes linéaires
+            à partir de leurs fonctions de transfert.
+        </p>
+    </div>
+
+
+    <!-- MESSAGES -->
+    {% if error %}
+        <div class="alert alert-error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    {% if success %}
+        <div class="alert alert-success">
+            {{ success }}
+        </div>
+    {% endif %}
+
+
+    {% if has_simulation %}
+
+        <!-- SYSTÈME INITIAL -->
+        <div class="comparison-card">
+            <h2>1. Système initial</h2>
+
+            <div class="system-box">
+                <h3>Système A</h3>
+
+                <p><strong>Numérateur :</strong></p>
+                <div class="system-equation">
+                    {{ numerator_display }}
+                </div>
+
+                <p><strong>Dénominateur :</strong></p>
+                <div class="system-equation">
+                    {{ denominator_display }}
+                </div>
+
+                <p>
+                    <strong>Durée de simulation :</strong>
+                    {{ duration }} secondes
+                </p>
+            </div>
+        </div>
+
+
+        <!-- CHOIX DU DEUXIÈME SYSTÈME -->
+        {% if not has_correction %}
+
+            <div class="comparison-card">
+                <h2>2. Définir le deuxième système</h2>
+
+                <div class="alert alert-info">
+                    Saisissez les coefficients du deuxième système.
+                    SysLab comparera sa réponse à celle du système initial.
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="numerator_b">
+                                Numérateur du système B
+                            </label>
+
+                            <input
+                                type="text"
+                                id="numerator_b"
+                                name="numerator_b"
+                                value="{{ numerator_b }}"
+                                placeholder="Exemple : 2"
+                                required
+                            >
+
+                            <div class="help-text">
+                                Séparez les coefficients par des espaces
+                                ou des virgules.
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="denominator_b">
+                                Dénominateur du système B
+                            </label>
+
+                            <input
+                                type="text"
+                                id="denominator_b"
+                                name="denominator_b"
+                                value="{{ denominator_b }}"
+                                placeholder="Exemple : 1, 3, 2"
+                                required
+                            >
+
+                            <div class="help-text">
+                                Saisissez les coefficients dans l'ordre
+                                décroissant des puissances de s.
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="btn-compare">
+                        Comparer les systèmes
+                    </button>
+                </form>
+            </div>
+
+        {% else %}
+
+            <div class="comparison-card">
+                <h2>2. Système corrigé</h2>
+
+                <div class="alert alert-info">
+                    Un correcteur a été configuré.
+                    La comparaison porte automatiquement sur le système
+                    initial et le système corrigé.
+                </div>
+
+                {% if correction %}
+                    <div class="system-box">
+                        <h3>Système B : système corrigé</h3>
+
+                        <p><strong>Numérateur corrigé :</strong></p>
+                        <div class="system-equation">
+                            {{ correction.numerateur_corrige|join:", " }}
+                        </div>
+
+                        <p><strong>Dénominateur corrigé :</strong></p>
+                        <div class="system-equation">
+                            {{ correction.denominateur_corrige|join:", " }}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+        {% endif %}
+
+
+        <!-- RÉSULTATS DE LA COMPARAISON -->
+        {% if comparaison %}
+
+            <div class="comparison-card">
+                <h2>3. Présentation des deux systèmes</h2>
+
+                <div class="system-grid">
+
+                    <div class="system-box">
+                        <h3>{{ comparaison.nom_a }}</h3>
+
+                        <p><strong>Numérateur :</strong></p>
+                        <div class="system-equation">
+                            {{ comparaison.numerateur_a|join:", " }}
+                        </div>
+
+                        <p><strong>Dénominateur :</strong></p>
+                        <div class="system-equation">
+                            {{ comparaison.denominateur_a|join:", " }}
+                        </div>
+
+                        <p>
+                            <strong>Stabilité :</strong>
+                            {{ comparaison.stabilite_a }}
+                        </p>
+                    </div>
+
+
+                    <div class="system-box">
+                        <h3>{{ comparaison.nom_b }}</h3>
+
+                        <p><strong>Numérateur :</strong></p>
+                        <div class="system-equation">
+                            {{ comparaison.numerateur_b|join:", " }}
+                        </div>
+
+                        <p><strong>Dénominateur :</strong></p>
+                        <div class="system-equation">
+                            {{ comparaison.denominateur_b|join:", " }}
+                        </div>
+
+                        <p>
+                            <strong>Stabilité :</strong>
+                            {{ comparaison.stabilite_b }}
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- GRAPHIQUE -->
+            <div class="comparison-card">
+                <h2>4. Comparaison des réponses temporelles</h2>
+
+                <p>
+                    Ce graphique superpose les réponses des deux systèmes
+                    afin de faciliter leur comparaison.
+                </p>
+
+                <div class="graph-container">
+                    {% if comparaison.graphique %}
+                        <img
+                            src="{{ comparaison.graphique }}"
+                            alt="Graphique de comparaison des deux systèmes"
+                        >
+                    {% else %}
+                        <div class="empty-state">
+                            Le graphique n'est pas disponible.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+
+            <!-- INDICATEURS -->
+            <div class="comparison-card">
+                <h2>5. Comparaison des indicateurs de performance</h2>
+
+                {% if comparaison.indicateurs %}
+
+                    <div class="table-wrapper">
+                        <table class="comparison-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Indicateur</th>
+                                    <th>{{ comparaison.nom_a }}</th>
+                                    <th>{{ comparaison.nom_b }}</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for indicateur in comparaison.indicateurs %}
+                                    <tr>
+                                        <td>
+                                            {{ indicateur.nom }}
+                                        </td>
+
+                                        <td>
+                                            {{ indicateur.systeme_a }}
+                                        </td>
+
+                                        <td>
+                                            {{ indicateur.systeme_b }}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-state">
+                        Aucun indicateur de performance disponible.
+                    </div>
+
+                {% endif %}
+            </div>
+
+
+            <!-- STABILITÉ -->
+            <div class="comparison-card">
+                <h2>6. Analyse de la stabilité</h2>
+
+                <div class="system-grid">
+
+                    <div class="system-box">
+                        <h3>{{ comparaison.nom_a }}</h3>
+                        <p>
+                            {{ comparaison.stabilite_a }}
+                        </p>
+                    </div>
+
+                    <div class="system-box">
+                        <h3>{{ comparaison.nom_b }}</h3>
+                        <p>
+                            {{ comparaison.stabilite_b }}
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- CONCLUSION -->
+            <div class="comparison-card">
+                <h2>7. Conclusion de la comparaison</h2>
+
+                <div class="conclusion">
+                    {{ comparaison.conclusion }}
+                </div>
+            </div>
+
+        {% endif %}
+
+    {% else %}
+
+        <div class="comparison-card">
+            <div class="empty-state">
+                <h2>Aucune simulation disponible</h2>
+
+                <p>
+                    Vous devez d'abord lancer une simulation
+                    avant de pouvoir comparer deux systèmes.
+                </p>
+            </div>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

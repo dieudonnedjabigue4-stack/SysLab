@@ -1,26 +1,355 @@
+
 {% extends "simulator/base.html" %}
+
 {% block title %}Indicateurs - SysLab{% endblock %}
+
 {% block extra_style %}
 <style>
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
-.card{padding:16px 18px}.card .v{font-size:24px;font-weight:600;margin-top:6px;overflow-wrap:anywhere}.card .s{font-size:13px;color:var(--muted);margin-top:2px}
-@media (max-width:800px){.cards{grid-template-columns:1fr}}
+.indicators-page {
+    max-width: 1150px;
+    margin: 0 auto;
+}
+
+.indicators-heading {
+    margin-bottom: 24px;
+}
+
+.indicators-heading h1 {
+    margin: 0;
+    font-size: 27px;
+    font-weight: 750;
+    letter-spacing: -0.7px;
+    color: var(--text);
+}
+
+.indicators-heading p {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.indicators-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 25px 0 14px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.indicators-section-title::before {
+    content: "";
+    width: 4px;
+    height: 21px;
+    border-radius: 5px;
+    background: var(--indigo);
+}
+
+.indicator-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.indicator-card {
+    position: relative;
+    min-width: 0;
+    padding: 19px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(20, 30, 60, 0.035);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.indicator-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 20px rgba(20, 30, 60, 0.07);
+}
+
+.indicator-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.indicator-card .lbl {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .45px;
+}
+
+.indicator-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    background: var(--indigo-soft);
+    color: var(--indigo);
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.indicator-value {
+    margin-top: 12px;
+    color: var(--text);
+    font-size: 25px;
+    font-weight: 750;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.indicator-method {
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.identification-panel {
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(20, 30, 60, 0.035);
+}
+
+.identification-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+}
+
+.identification-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--indigo-soft);
+    color: var(--indigo);
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.identification-header h2 {
+    margin: 0;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 750;
+}
+
+.identification-header p {
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.identification-content {
+    padding: 5px 20px 12px;
+}
+
+.identification-content .kv {
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 15px;
+}
+
+.identification-content .kv:last-child {
+    border-bottom: none;
+}
+
+.identification-content .kv span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.identification-content .kv b {
+    color: var(--text);
+    font-size: 13px;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.indicator-error {
+    margin-bottom: 18px;
+}
+
+.indicator-empty {
+    padding: 45px 20px;
+    text-align: center;
+}
+
+.indicator-empty h2 {
+    margin: 0 0 9px;
+    font-size: 19px;
+    color: var(--text);
+}
+
+.indicator-empty p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.indicator-empty a {
+    color: var(--indigo);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.indicator-empty a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 850px) {
+    .indicator-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 550px) {
+    .indicators-heading h1 {
+        font-size: 23px;
+    }
+
+    .indicator-cards {
+        grid-template-columns: 1fr;
+        gap: 11px;
+    }
+
+    .indicator-card {
+        padding: 16px;
+    }
+
+    .identification-header,
+    .identification-content {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+}
+
+@media print {
+    .indicator-card,
+    .identification-panel {
+        box-shadow: none;
+        break-inside: avoid;
+    }
+
+    .indicator-card:hover {
+        transform: none;
+    }
+}
 </style>
 {% endblock %}
+
 {% block content %}
-<h1 style="margin:0 0 4px;font-size:24px">Indicateurs de performance</h1>
-<p style="margin:0 0 16px;color:var(--muted);font-size:14px">Mesurés sur la réponse du système à un échelon unitaire.</p>
-{% if error %}<div class="err" role="alert">{{ error }}</div>{% endif %}
-{% if result %}
-<div class="cards">
-{% for label, value, method in result.performance %}
-<div class="p card"><span class="lbl">{{ label }}</span><div class="v">{{ value }}</div><div class="s">{{ method }}</div></div>
-{% endfor %}
+<div class="indicators-page">
+
+    <header class="indicators-heading">
+        <h1>Indicateurs de performance</h1>
+        <p>
+            Analyse des performances mesurées sur la réponse du système
+            à un échelon unitaire.
+        </p>
+    </header>
+
+    {% if error %}
+        <div class="err indicator-error" role="alert">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    {% if result %}
+
+        <h2 class="indicators-section-title">
+            Performances du système
+        </h2>
+
+        <div class="indicator-cards">
+
+            {% for label, value, method in result.performance %}
+                <article class="indicator-card">
+
+                    <div class="indicator-card-top">
+                        <span class="lbl">{{ label }}</span>
+                        <span class="indicator-number">
+                            {{ forloop.counter|stringformat:"02d" }}
+                        </span>
+                    </div>
+
+                    <div class="indicator-value">
+                        {{ value }}
+                    </div>
+
+                    <div class="indicator-method">
+                        {{ method }}
+                    </div>
+
+                </article>
+            {% endfor %}
+
+        </div>
+
+        <h2 class="indicators-section-title">
+            Identification du système
+        </h2>
+
+        <section class="identification-panel">
+
+            <div class="identification-header">
+                <div class="identification-icon">Σ</div>
+                <div>
+                    <h2>Caractéristiques générales</h2>
+                    <p>Informations issues de l'analyse du système</p>
+                </div>
+            </div>
+
+            <div class="identification-content">
+
+                {% for label, value in result.identification %}
+                    <div class="kv">
+                        <span>{{ label }}</span>
+
+                        <b {% if label == "Stabilité" %}
+                            class="{{ result.stability_class }}"
+                        {% endif %}>
+                            {{ value }}
+                        </b>
+                    </div>
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    {% elif not error %}
+
+        <div class="p empty indicator-empty">
+            <h2>Aucun indicateur disponible</h2>
+
+            <p>
+                Lancez d'abord une simulation depuis la page
+                <a href="{% url 'index' %}">Simulation</a>
+                pour afficher les indicateurs de performance.
+            </p>
+        </div>
+
+    {% endif %}
+
 </div>
-<section class="p pad"><span class="lbl">Identification</span><div style="margin-top:8px">
-{% for label, value in result.identification %}<div class="kv"><span>{{ label }}</span><b {% if label == "Stabilité" %}class="{{ result.stability_class }}"{% endif %}>{{ value }}</b></div>{% endfor %}
-</div></section>
-{% elif not error %}
-<div class="p empty"><h2>Aucun indicateur disponible</h2><p>Lancez d’abord une simulation depuis la page <a href="{% url 'index' %}">Simulation</a>.</p></div>
-{% endif %}
 {% endblock %}

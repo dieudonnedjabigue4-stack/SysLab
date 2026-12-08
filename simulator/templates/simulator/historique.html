@@ -1,0 +1,79 @@
+
+{% extends "simulator/base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1>Historique des simulations</h1>
+
+    <p>Retrouvez ici les simulations précédemment réalisées.</p>
+
+    {% if simulations %}
+        <form method="POST"
+              action="{% url 'supprimer_tout_historique' %}"
+              onsubmit="return confirm('Voulez-vous vraiment supprimer tout l’historique ?');">
+            {% csrf_token %}
+            <button type="submit">
+                Vider tout l'historique
+            </button>
+        </form>
+
+        {% for simulation in simulations %}
+            <div class="simulation-card">
+                <h3>Simulation du {{ simulation.date_creation|date:"d/m/Y à H:i" }}</h3>
+
+                <p><strong>Numérateur :</strong>
+                    {{ simulation.numerateur }}
+                </p>
+
+                <p><strong>Dénominateur :</strong>
+                    {{ simulation.denominateur }}
+                </p>
+
+                <p><strong>Type de réponse :</strong>
+                    {{ simulation.type_reponse }}
+                </p>
+
+                <p><strong>Durée :</strong>
+                    {{ simulation.duree }} secondes
+                </p>
+
+                {% if simulation.stabilite %}
+                    <p><strong>Stabilité :</strong>
+                        {{ simulation.stabilite }}
+                    </p>
+                {% endif %}
+
+                {% if simulation.valeur_finale %}
+                    <p><strong>Valeur finale :</strong>
+                        {{ simulation.valeur_finale }}
+                    </p>
+                {% endif %}
+
+                {% if simulation.erreur_statique %}
+                    <p><strong>Erreur statique :</strong>
+                        {{ simulation.erreur_statique }}
+                    </p>
+                {% endif %}
+
+                {% if simulation.depassement %}
+                    <p><strong>Dépassement :</strong>
+                        {{ simulation.depassement }}
+                    </p>
+                {% endif %}
+
+                <form method="POST"
+                      action="{% url 'supprimer_simulation' simulation.id %}"
+                      onsubmit="return confirm('Supprimer cette simulation ?');">
+                    {% csrf_token %}
+                    <button type="submit">
+                        Supprimer
+                    </button>
+                </form>
+            </div>
+        {% endfor %}
+
+    {% else %}
+        <p>Aucune simulation enregistrée pour le moment.</p>
+    {% endif %}
+</div>
+{% endblock %}

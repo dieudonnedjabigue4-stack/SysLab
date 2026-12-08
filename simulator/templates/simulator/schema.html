@@ -5,6 +5,7 @@
 {% block title %}Schémas des systèmes - SysLab{% endblock %}
 
 {% block content %}
+
 <style>
     .schema-container {
         max-width: 1150px;
@@ -19,10 +20,12 @@
     .schema-header h1 {
         font-size: 27px;
         margin-bottom: 8px;
+        color: var(--text, #202938);
     }
 
     .schema-header p {
         color: var(--text-muted, #777);
+        line-height: 1.6;
     }
 
     .schema-card {
@@ -37,11 +40,13 @@
     .schema-card h2 {
         font-size: 20px;
         margin-bottom: 8px;
+        color: var(--text, #202938);
     }
 
     .schema-description {
         color: var(--text-muted, #777);
         margin-bottom: 20px;
+        line-height: 1.6;
     }
 
     .diagram-wrapper {
@@ -95,16 +100,48 @@
         font-size: 16px;
     }
 
-    .empty-state {
-        text-align: center;
-        padding: 35px 20px;
-        border: 1px dashed var(--border-color, #bbb);
-        border-radius: 12px;
+    /* État sans simulation */
+    .welcome-card {
+        background: var(--card-bg, #fff);
+        border: 1px solid var(--border-color, #ddd);
+        border-radius: 14px;
+        padding: 28px;
         margin-bottom: 25px;
     }
 
-    .empty-state p {
+    .welcome-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #eaf3ff;
+        color: #2186cb;
+        font-size: 25px;
+        margin-bottom: 17px;
+    }
+
+    .welcome-card h2 {
+        font-size: 20px;
+        margin-bottom: 10px;
+        color: var(--text, #202938);
+    }
+
+    .welcome-card p {
         color: var(--text-muted, #777);
+        line-height: 1.7;
+        margin-bottom: 12px;
+    }
+
+    .welcome-instruction {
+        background: var(--note-bg, #eef6ff);
+        border-left: 4px solid #2994df;
+        border-radius: 7px;
+        padding: 13px 16px;
+        margin-top: 18px;
+        line-height: 1.6;
+        color: var(--text, #202938);
     }
 
     .schema-legend {
@@ -130,7 +167,8 @@
             padding: 15px 10px;
         }
 
-        .schema-card {
+        .schema-card,
+        .welcome-card {
             padding: 15px;
         }
 
@@ -138,10 +176,18 @@
             font-size: 23px;
         }
     }
+
+    @media print {
+        .schema-card,
+        .welcome-card {
+            break-inside: avoid;
+        }
+    }
 </style>
 
 <div class="schema-container">
 
+    <!-- EN-TÊTE -->
     <div class="schema-header">
         <h1>Schémas fonctionnels des systèmes</h1>
         <p>
@@ -152,311 +198,327 @@
 
     {% if not has_simulation %}
 
-        <div class="empty-state">
-            <h2>Aucune simulation disponible</h2>
+        <!-- MESSAGE D'ACCUEIL SANS SIMULATION -->
+        <div class="welcome-card">
+
+            <div class="welcome-icon">
+                ↗
+            </div>
+
+            <h2>Bienvenue dans la rubrique Schéma</h2>
+
             <p>
-                Effectuez d'abord une simulation pour afficher
-                les caractéristiques de votre système.
+                Cette rubrique permet de visualiser les schémas
+                fonctionnels des systèmes linéaires.
             </p>
-        </div>
 
-    {% endif %}
+            <p>
+                Vous pourrez observer le fonctionnement d'un système
+                en boucle ouverte et en boucle fermée, ainsi que
+                les caractéristiques du système simulé.
+            </p>
 
-    <!-- BOUCLE OUVERTE -->
-    <section class="schema-card">
-
-        <h2>1. Système en boucle ouverte</h2>
-
-        <p class="schema-description">
-            Le signal d'entrée traverse directement le système.
-            La sortie n'est pas renvoyée à l'entrée.
-        </p>
-
-        <div class="diagram-wrapper">
-
-            <svg class="diagram"
-                 viewBox="0 0 900 220"
-                 xmlns="http://www.w3.org/2000/svg">
-
-                <defs>
-                    <marker id="arrowOpen"
-                            markerWidth="10"
-                            markerHeight="10"
-                            refX="8"
-                            refY="3"
-                            orient="auto">
-                        <path d="M0,0 L8,3 L0,6"
-                              fill="none"
-                              stroke="#2994df"
-                              stroke-width="1.5"/>
-                    </marker>
-                </defs>
-
-                <!-- Entrée -->
-                <text x="45" y="111"
-                      font-size="23"
-                      fill="currentColor"
-                      font-weight="bold">
-                    E(s)
-                </text>
-
-                <path d="M105 103 H300"
-                      stroke="#2994df"
-                      stroke-width="3"
-                      fill="none"
-                      marker-end="url(#arrowOpen)"/>
-
-                <!-- Système -->
-                <rect x="305" y="55"
-                      width="270"
-                      height="100"
-                      rx="10"
-                      fill="#2994df"
-                      fill-opacity="0.12"
-                      stroke="#2994df"
-                      stroke-width="2.5"/>
-
-                <text x="440" y="95"
-                      text-anchor="middle"
-                      font-size="23"
-                      font-weight="bold"
-                      fill="currentColor">
-                    G(s)
-                </text>
-
-                <text x="440" y="126"
-                      text-anchor="middle"
-                      font-size="19"
-                      fill="currentColor">
-                    N(s) / D(s)
-                </text>
-
-                <!-- Sortie -->
-                <path d="M575 103 H770"
-                      stroke="#2994df"
-                      stroke-width="3"
-                      fill="none"
-                      marker-end="url(#arrowOpen)"/>
-
-                <text x="785" y="111"
-                      font-size="23"
-                      fill="currentColor"
-                      font-weight="bold">
-                    Y(s)
-                </text>
-
-            </svg>
-
-        </div>
-
-        <div class="schema-note">
-            <strong>À retenir :</strong>
-            le système reçoit le signal E(s) et produit le signal
-            de sortie Y(s), sans retour de cette sortie vers l'entrée.
-        </div>
-
-    </section>
-
-
-    <!-- BOUCLE FERMEE -->
-    <section class="schema-card">
-
-        <h2>2. Système en boucle fermée</h2>
-
-        <p class="schema-description">
-            Une partie de la sortie est renvoyée vers l'entrée
-            afin d'être comparée à la consigne.
-        </p>
-
-        <div class="diagram-wrapper">
-
-            <svg class="diagram"
-                 viewBox="0 0 1000 390"
-                 xmlns="http://www.w3.org/2000/svg">
-
-                <defs>
-                    <marker id="arrowClosed"
-                            markerWidth="10"
-                            markerHeight="10"
-                            refX="8"
-                            refY="3"
-                            orient="auto">
-                        <path d="M0,0 L8,3 L0,6"
-                              fill="none"
-                              stroke="#2994df"
-                              stroke-width="1.5"/>
-                    </marker>
-                </defs>
-
-                <!-- Consigne -->
-                <text x="25" y="151"
-                      font-size="22"
-                      fill="currentColor"
-                      font-weight="bold">
-                    R(s)
-                </text>
-
-                <path d="M85 143 H210"
-                      stroke="#2994df"
-                      stroke-width="3"
-                      fill="none"
-                      marker-end="url(#arrowClosed)"/>
-
-                <!-- Comparateur -->
-                <circle cx="235" cy="143"
-                        r="25"
-                        fill="none"
-                        stroke="#2994df"
-                        stroke-width="2.5"/>
-
-                <text x="235" y="137"
-                      text-anchor="middle"
-                      font-size="18"
-                      fill="currentColor">+</text>
-
-                <text x="235" y="159"
-                      text-anchor="middle"
-                      font-size="18"
-                      fill="currentColor">−</text>
-
-                <!-- Erreur -->
-                <path d="M260 143 H390"
-                      stroke="#2994df"
-                      stroke-width="3"
-                      fill="none"
-                      marker-end="url(#arrowClosed)"/>
-
-                <text x="310" y="126"
-                      text-anchor="middle"
-                      font-size="20"
-                      fill="currentColor"
-                      font-weight="bold">
-                    E(s)
-                </text>
-
-                <!-- Bloc système -->
-                <rect x="395" y="98"
-                      width="230"
-                      height="90"
-                      rx="10"
-                      fill="#2994df"
-                      fill-opacity="0.12"
-                      stroke="#2994df"
-                      stroke-width="2.5"/>
-
-                <text x="510" y="135"
-                      text-anchor="middle"
-                      font-size="23"
-                      font-weight="bold"
-                      fill="currentColor">
-                    G(s)
-                </text>
-
-                <text x="510" y="164"
-                      text-anchor="middle"
-                      font-size="18"
-                      fill="currentColor">
-                    N(s) / D(s)
-                </text>
-
-                <!-- Sortie -->
-                <path d="M625 143 H850"
-                      stroke="#2994df"
-                      stroke-width="3"
-                      fill="none"
-                      marker-end="url(#arrowClosed)"/>
-
-                <text x="865" y="151"
-                      font-size="22"
-                      fill="currentColor"
-                      font-weight="bold">
-                    Y(s)
-                </text>
-
-                <!-- Retour : sortie vers H(s) -->
-                <path d="M755 143 V285 H685"
-                      stroke="#2994df"
-                      stroke-width="3"
-                      fill="none"
-                      marker-end="url(#arrowClosed)"/>
-
-                <!-- Bloc de retour -->
-                <rect x="475" y="250"
-                      width="210"
-                      height="70"
-                      rx="9"
-                      fill="#2994df"
-                      fill-opacity="0.12"
-                      stroke="#2994df"
-                      stroke-width="2.5"/>
-
-                <text x="580" y="293"
-                      text-anchor="middle"
-                      font-size="23"
-                      font-weight="bold"
-                      fill="currentColor">
-                    H(s)
-                </text>
-
-                <!-- Retour vers comparateur -->
-                <path d="M475 285 H235 V168"
-                      stroke="#2994df"
-                      stroke-width="3"
-                      fill="none"
-                      marker-end="url(#arrowClosed)"/>
-
-            </svg>
-
-        </div>
-
-        <div class="schema-note">
-            <strong>À retenir :</strong>
-            la sortie Y(s) est renvoyée à l'entrée du comparateur
-            à travers la fonction de transfert H(s).
-            Le comparateur calcule le signal d'erreur E(s).
-            <br><br>
-            Si le retour est unitaire, alors <strong>H(s) = 1</strong>.
-        </div>
-
-    </section>
-
-
-    <!-- CARACTERISTIQUES DE LA SIMULATION -->
-    {% if has_simulation %}
-
-    <section class="schema-card">
-
-        <h2>3. Caractéristiques du système simulé</h2>
-
-        <p class="schema-description">
-            Paramètres utilisés pour effectuer la simulation.
-        </p>
-
-        <div class="characteristics">
-
-            <div class="characteristic">
-                <span>Numérateur N(s)</span>
-                <strong>{{ numerator_display }}</strong>
-            </div>
-
-            <div class="characteristic">
-                <span>Dénominateur D(s)</span>
-                <strong>{{ denominator_display }}</strong>
-            </div>
-
-            <div class="characteristic">
-                <span>Ordre du système</span>
-                <strong>{{ system_order }} ordre</strong>
-            </div>
-
-            <div class="characteristic">
-                <span>Type d'entrée simulée</span>
-                <strong>{{ input_type_display }}</strong>
+            <div class="welcome-instruction">
+                <strong>Information :</strong>
+                Pour afficher les schémas correspondant à votre système,
+                rendez-vous dans la rubrique <strong>Simulation</strong>
+                et lancez une simulation. Les représentations et les
+                caractéristiques apparaîtront ensuite automatiquement ici.
             </div>
 
         </div>
 
-    </section>
+    {% else %}
+
+        <!-- BOUCLE OUVERTE -->
+        <section class="schema-card">
+
+            <h2>1. Système en boucle ouverte</h2>
+
+            <p class="schema-description">
+                Le signal d'entrée traverse directement le système.
+                La sortie n'est pas renvoyée à l'entrée.
+            </p>
+
+            <div class="diagram-wrapper">
+
+                <svg class="diagram"
+                     viewBox="0 0 900 220"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <defs>
+                        <marker id="arrowOpen"
+                                markerWidth="10"
+                                markerHeight="10"
+                                refX="8"
+                                refY="3"
+                                orient="auto">
+                            <path d="M0,0 L8,3 L0,6"
+                                  fill="none"
+                                  stroke="#2994df"
+                                  stroke-width="1.5"/>
+                        </marker>
+                    </defs>
+
+                    <!-- Entrée -->
+                    <text x="45" y="111"
+                          font-size="23"
+                          fill="currentColor"
+                          font-weight="bold">
+                        E(s)
+                    </text>
+
+                    <path d="M105 103 H300"
+                          stroke="#2994df"
+                          stroke-width="3"
+                          fill="none"
+                          marker-end="url(#arrowOpen)"/>
+
+                    <!-- Système -->
+                    <rect x="305" y="55"
+                          width="270" height="100"
+                          rx="10"
+                          fill="#2994df"
+                          fill-opacity="0.12"
+                          stroke="#2994df"
+                          stroke-width="2.5"/>
+
+                    <text x="440" y="95"
+                          text-anchor="middle"
+                          font-size="23"
+                          font-weight="bold"
+                          fill="currentColor">
+                        G(s)
+                    </text>
+
+                    <text x="440" y="126"
+                          text-anchor="middle"
+                          font-size="19"
+                          fill="currentColor">
+                        N(s) / D(s)
+                    </text>
+
+                    <!-- Sortie -->
+                    <path d="M575 103 H770"
+                          stroke="#2994df"
+                          stroke-width="3"
+                          fill="none"
+                          marker-end="url(#arrowOpen)"/>
+
+                    <text x="785" y="111"
+                          font-size="23"
+                          fill="currentColor"
+                          font-weight="bold">
+                        Y(s)
+                    </text>
+
+                </svg>
+
+            </div>
+
+            <div class="schema-note">
+                <strong>À retenir :</strong>
+                le système reçoit le signal E(s) et produit le signal
+                de sortie Y(s), sans retour de cette sortie vers l'entrée.
+            </div>
+
+        </section>
+
+        <!-- BOUCLE FERMÉE -->
+        <section class="schema-card">
+
+            <h2>2. Système en boucle fermée</h2>
+
+            <p class="schema-description">
+                Une partie de la sortie est renvoyée vers l'entrée
+                afin d'être comparée à la consigne.
+            </p>
+
+            <div class="diagram-wrapper">
+
+                <svg class="diagram"
+                     viewBox="0 0 1000 390"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <defs>
+                        <marker id="arrowClosed"
+                                markerWidth="10"
+                                markerHeight="10"
+                                refX="8"
+                                refY="3"
+                                orient="auto">
+                            <path d="M0,0 L8,3 L0,6"
+                                  fill="none"
+                                  stroke="#2994df"
+                                  stroke-width="1.5"/>
+                        </marker>
+                    </defs>
+
+                    <!-- Consigne -->
+                    <text x="25" y="151"
+                          font-size="22"
+                          fill="currentColor"
+                          font-weight="bold">
+                        R(s)
+                    </text>
+
+                    <path d="M85 143 H210"
+                          stroke="#2994df"
+                          stroke-width="3"
+                          fill="none"
+                          marker-end="url(#arrowClosed)"/>
+
+                    <!-- Comparateur -->
+                    <circle cx="235" cy="143"
+                            r="25"
+                            fill="none"
+                            stroke="#2994df"
+                            stroke-width="2.5"/>
+
+                    <text x="235" y="137"
+                          text-anchor="middle"
+                          font-size="18"
+                          fill="currentColor">+</text>
+
+                    <text x="235" y="159"
+                          text-anchor="middle"
+                          font-size="18"
+                          fill="currentColor">−</text>
+
+                    <!-- Erreur -->
+                    <path d="M260 143 H390"
+                          stroke="#2994df"
+                          stroke-width="3"
+                          fill="none"
+                          marker-end="url(#arrowClosed)"/>
+
+                    <text x="310" y="126"
+                          text-anchor="middle"
+                          font-size="20"
+                          fill="currentColor"
+                          font-weight="bold">
+                        E(s)
+                    </text>
+
+                    <!-- Bloc système -->
+                    <rect x="395" y="98"
+                          width="230" height="90"
+                          rx="10"
+                          fill="#2994df"
+                          fill-opacity="0.12"
+                          stroke="#2994df"
+                          stroke-width="2.5"/>
+
+                    <text x="510" y="135"
+                          text-anchor="middle"
+                          font-size="23"
+                          font-weight="bold"
+                          fill="currentColor">
+                        G(s)
+                    </text>
+
+                    <text x="510" y="164"
+                          text-anchor="middle"
+                          font-size="18"
+                          fill="currentColor">
+                        N(s) / D(s)
+                    </text>
+
+                    <!-- Sortie -->
+                    <path d="M625 143 H850"
+                          stroke="#2994df"
+                          stroke-width="3"
+                          fill="none"
+                          marker-end="url(#arrowClosed)"/>
+
+                    <text x="865" y="151"
+                          font-size="22"
+                          fill="currentColor"
+                          font-weight="bold">
+                        Y(s)
+                    </text>
+
+                    <!-- Retour : sortie vers H(s) -->
+                    <path d="M755 143 V285 H685"
+                          stroke="#2994df"
+                          stroke-width="3"
+                          fill="none"
+                          marker-end="url(#arrowClosed)"/>
+
+                    <!-- Bloc de retour -->
+                    <rect x="475" y="250"
+                          width="210" height="70"
+                          rx="9"
+                          fill="#2994df"
+                          fill-opacity="0.12"
+                          stroke="#2994df"
+                          stroke-width="2.5"/>
+
+                    <text x="580" y="293"
+                          text-anchor="middle"
+                          font-size="23"
+                          font-weight="bold"
+                          fill="currentColor">
+                        H(s)
+                    </text>
+
+                    <!-- Retour vers comparateur -->
+                    <path d="M475 285 H235 V168"
+                          stroke="#2994df"
+                          stroke-width="3"
+                          fill="none"
+                          marker-end="url(#arrowClosed)"/>
+
+                </svg>
+
+            </div>
+
+            <div class="schema-note">
+                <strong>À retenir :</strong>
+                la sortie Y(s) est renvoyée à l'entrée du comparateur
+                à travers la fonction de transfert H(s).
+                Le comparateur calcule le signal d'erreur E(s).
+                <br><br>
+                Si le retour est unitaire, alors
+                <strong>H(s) = 1</strong>.
+            </div>
+
+        </section>
+
+        <!-- CARACTÉRISTIQUES DE LA SIMULATION -->
+        <section class="schema-card">
+
+            <h2>3. Caractéristiques du système simulé</h2>
+
+            <p class="schema-description">
+                Paramètres utilisés pour effectuer la simulation.
+            </p>
+
+            <div class="characteristics">
+
+                <div class="characteristic">
+                    <span>Numérateur N(s)</span>
+                    <strong>{{ numerator_display }}</strong>
+                </div>
+
+                <div class="characteristic">
+                    <span>Dénominateur D(s)</span>
+                    <strong>{{ denominator_display }}</strong>
+                </div>
+
+                <div class="characteristic">
+                    <span>Ordre du système</span>
+                    <strong>{{ system_order }} ordre</strong>
+                </div>
+
+                <div class="characteristic">
+                    <span>Type d'entrée simulée</span>
+                    <strong>{{ input_type_display }}</strong>
+                </div>
+
+            </div>
+
+        </section>
 
     {% endif %}
 
