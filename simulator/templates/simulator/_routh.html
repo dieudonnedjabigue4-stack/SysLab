@@ -1,0 +1,14 @@
+<div class="routh-zone">
+    <table class="routh">
+        {% for ligne in routh.lignes %}
+        <tr>
+            <th scope="row">p<sup>{{ ligne.exposant }}</sup></th>
+            {% for cellule in ligne.cellules %}
+            <td{% if forloop.first %} class="premiere"{% endif %}>{{ cellule }}</td>
+            {% endfor %}
+            {% if routh.notes %}<td class="remarque">{{ ligne.note }}</td>{% endif %}
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+<p class="note">{{ routh.conclusion }}</p>

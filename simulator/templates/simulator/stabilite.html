@@ -1,0 +1,128 @@
+{% extends "simulator/base.html" %}
+{% load static %}
+
+{% block title %}Stabilité - SysLab{% endblock %}
+
+{% block extra_style %}
+<style>
+.titre-page { margin: 0 0 18px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+.carte { padding: 18px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.carte h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+.grille { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px; align-items: start; }
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 20px; align-items: start; }
+.colonne { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.formule { margin-bottom: 14px; font-family: var(--math); font-size: 20px; overflow-x: auto; }
+.maths math { font-family: "Cambria Math", "STIX Two Math", math; }
+.note { margin: 12px 0 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.domaine { font-family: var(--math); font-size: 25px; }
+
+.gain-k { display: flex; align-items: end; gap: 12px; }
+.gain-k label { display: block; margin-bottom: 7px; color: #3B4A6B; font-size: 13.5px; font-weight: 500; }
+.gain-k input { width: 110px; height: 44px; padding: 0 12px; color: var(--text); background: #FFFFFF; border: 1px solid #A9B9D6; border-radius: 7px; font-size: 16px; }
+.gain-k .btn { flex: 1; min-height: 44px; }
+
+.verdict { padding: 18px 20px; border-radius: 10px; }
+.verdict h2 { margin: 0; font-size: 20px; font-weight: 700; }
+.verdict p { margin: 7px 0 0; font-size: 14px; line-height: 1.5; }
+.verdict.ok { color: #064E32; background: #DDF5E9; }
+.verdict.warn { color: #5E3D00; background: #FFF0D1; }
+.verdict.bad { color: #7A1F0B; background: #FCE4DE; }
+
+.routh-zone { overflow-x: auto; }
+.routh { border-collapse: collapse; font-family: var(--math); font-size: 18px; }
+.routh th, .routh td { padding: 8px 16px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.routh th { color: var(--muted); font-style: italic; font-weight: 400; border-right: 1px solid var(--border); }
+.routh td.premiere { background: var(--indigo-soft); font-weight: 700; }
+.routh td.remarque { color: var(--warn); font-family: var(--sans); font-size: 13px; text-align: left; }
+
+@media (max-width: 1080px) { .grille, .duo { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<h1 class="titre-page">Stabilité</h1>
+
+{% if error %}
+<div class="err" role="alert"><strong>Erreur :</strong> {{ error }}</div>
+{% endif %}
+
+{% if k_saisi %}
+
+<div class="grille">
+
+    <div class="colonne">
+        <form method="GET" class="carte">
+            <h2>Boucle fermée à retour unitaire</h2>
+            <div class="gain-k">
+                <div>
+                    <label for="k">Gain K</label>
+                    <input id="k" name="k" value="{{ k_saisi }}" inputmode="decimal" autocomplete="off" required>
+                </div>
+                <button class="btn" type="submit">Étudier</button>
+            </div>
+        </form>
+
+        {% if etude %}
+        <section class="verdict {% if etude.stabilite_fermee == 'Stable' %}ok{% elif etude.stabilite_fermee == 'Instable' %}bad{% else %}warn{% endif %}">
+            <h2>{% if etude.stabilite_fermee == "Stable" %}Stable{% elif etude.stabilite_fermee == "Instable" %}Instable{% else %}Limite de stabilité{% endif %} pour K = {{ etude.k_texte }}</h2>
+            <p>Pôles : {{ etude.poles_fermes }}</p>
+        </section>
+
+        {% if etude.lieu %}
+        <section class="carte">
+            <h2>Valeurs de K qui gardent la boucle stable</h2>
+            <div class="domaine maths">{{ etude.domaine }}</div>
+            {% for c in etude.critiques %}
+            <p class="note">À K = {{ c.k }}, des pôles passent sur l’axe imaginaire (ω = {{ c.omega }}).</p>
+            {% empty %}
+            <p class="note">Aucun gain K positif ne fait passer les pôles d’un côté à l’autre de l’axe imaginaire.</p>
+            {% endfor %}
+        </section>
+        {% endif %}
+        {% endif %}
+    </div>
+
+    {% if etude.lieu %}
+    <section class="carte">
+        <h2>Lieu d’Evans : le trajet des pôles quand K augmente</h2>
+        <div data-graphe="evans"></div>
+        <p class="note">Chaque branche part d’un pôle (K = 0) et va vers un zéro ou vers l’infini. La zone verte est la zone stable.</p>
+    </section>
+    {% endif %}
+
+</div>
+
+{% if etude %}
+<div class="duo">
+    <section class="carte">
+        <h2>Tableau de Routh : système seul</h2>
+        <div class="formule maths">D(p) = {{ etude.polynome_ouvert }} = 0</div>
+        {% include "simulator/_routh.html" with routh=etude.routh_ouvert %}
+    </section>
+
+    <section class="carte">
+        <h2>Tableau de Routh : boucle fermée, K = {{ etude.k_texte }}</h2>
+        <div class="formule maths">{{ etude.polynome_ferme }} = 0</div>
+        {% include "simulator/_routh.html" with routh=etude.routh_ferme %}
+    </section>
+</div>
+{% endif %}
+
+<script src="{% static 'simulator/maths.js' %}"></script>
+{% if etude.traces %}
+{{ etude.traces|json_script:"traces" }}
+<script src="{% static 'simulator/graphe.js' %}"></script>
+{% endif %}
+
+{% elif not error %}
+
+<div class="p empty">
+    <h2>Aucune simulation disponible</h2>
+    <p>Lancez d’abord une simulation pour étudier la stabilité du système.</p>
+    <a class="btn" href="{% url 'index' %}">Aller à la simulation</a>
+</div>
+
+{% endif %}
+
+{% endblock %}

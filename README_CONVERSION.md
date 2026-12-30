@@ -59,3 +59,18 @@ Le ZIP source ne contient pas de fichier image de logo dédié : le nom SysLab e
 ## Important
 
 La préparation est faite à partir de la structure du ZIP. La compilation finale doit être exécutée et testée sur ton Windows, car PyInstaller doit collecter les bibliothèques Windows de ton environnement Python.
+
+## Développement et tests
+
+```powershell
+.\venv\Scripts\Activate.ps1
+python manage.py migrate
+python manage.py test
+python manage.py runserver
+```
+
+`build_windows.bat` lance aussi les tests et arrête la construction si l'un d'eux échoue.
+
+- `simulator/calculations.py` : simulation, analyse fréquentielle, correcteurs, comparaison.
+- `simulator/stabilite.py` : tableau de Routh, gains critiques, lieu d'Evans.
+- `simulator/exports.py` : rapport PDF, CSV et images.

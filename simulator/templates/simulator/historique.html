@@ -1,79 +1,91 @@
-
 {% extends "simulator/base.html" %}
+{% load static %}
+
+{% block title %}Historique - SysLab{% endblock %}
+
+{% block extra_style %}
+<style>
+.tete { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
+.titre-page { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+.carte { padding: 6px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; }
+.hist { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.hist th { padding: 12px 14px 12px 0; color: var(--muted); font-size: 13.5px; font-weight: 500; text-align: left; white-space: nowrap; }
+.hist td { padding: 13px 14px 13px 0; border-top: 1px solid var(--line); }
+.hist small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
+.hist .maths { max-width: 300px; overflow-x: auto; font-family: var(--math); font-size: 18px; }
+.maths math { font-family: "Cambria Math", "STIX Two Math", math; }
+.etat { font-weight: 600; }
+.actions { display: flex; justify-content: flex-end; gap: 6px; }
+.actions .btn { min-height: 36px; padding: 0 14px; font-size: 13.5px; }
+.actions .effacer { color: var(--bad); background: transparent; }
+.actions .effacer:hover { background: #FCE4DE; }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="container">
-    <h1>Historique des simulations</h1>
 
-    <p>Retrouvez ici les simulations précédemment réalisées.</p>
-
+<div class="tete">
+    <h1 class="titre-page">Historique</h1>
     {% if simulations %}
-        <form method="POST"
-              action="{% url 'supprimer_tout_historique' %}"
-              onsubmit="return confirm('Voulez-vous vraiment supprimer tout l’historique ?');">
-            {% csrf_token %}
-            <button type="submit">
-                Vider tout l'historique
-            </button>
-        </form>
-
-        {% for simulation in simulations %}
-            <div class="simulation-card">
-                <h3>Simulation du {{ simulation.date_creation|date:"d/m/Y à H:i" }}</h3>
-
-                <p><strong>Numérateur :</strong>
-                    {{ simulation.numerateur }}
-                </p>
-
-                <p><strong>Dénominateur :</strong>
-                    {{ simulation.denominateur }}
-                </p>
-
-                <p><strong>Type de réponse :</strong>
-                    {{ simulation.type_reponse }}
-                </p>
-
-                <p><strong>Durée :</strong>
-                    {{ simulation.duree }} secondes
-                </p>
-
-                {% if simulation.stabilite %}
-                    <p><strong>Stabilité :</strong>
-                        {{ simulation.stabilite }}
-                    </p>
-                {% endif %}
-
-                {% if simulation.valeur_finale %}
-                    <p><strong>Valeur finale :</strong>
-                        {{ simulation.valeur_finale }}
-                    </p>
-                {% endif %}
-
-                {% if simulation.erreur_statique %}
-                    <p><strong>Erreur statique :</strong>
-                        {{ simulation.erreur_statique }}
-                    </p>
-                {% endif %}
-
-                {% if simulation.depassement %}
-                    <p><strong>Dépassement :</strong>
-                        {{ simulation.depassement }}
-                    </p>
-                {% endif %}
-
-                <form method="POST"
-                      action="{% url 'supprimer_simulation' simulation.id %}"
-                      onsubmit="return confirm('Supprimer cette simulation ?');">
-                    {% csrf_token %}
-                    <button type="submit">
-                        Supprimer
-                    </button>
-                </form>
-            </div>
-        {% endfor %}
-
-    {% else %}
-        <p>Aucune simulation enregistrée pour le moment.</p>
+    <form method="POST" action="{% url 'supprimer_tout_historique' %}" onsubmit="return confirm('Supprimer toutes les simulations de l’historique ?');">
+        {% csrf_token %}
+        <button class="btn ghost" type="submit">Vider l’historique</button>
+    </form>
     {% endif %}
 </div>
+
+{% if simulations %}
+
+<div class="carte">
+    <table class="hist">
+        <thead>
+            <tr>
+                <th scope="col">Date</th>
+                <th scope="col">H(p)</th>
+                <th scope="col">Entrée</th>
+                <th scope="col">Stabilité</th>
+                <th scope="col">Valeur finale</th>
+                <th scope="col">Dépassement</th>
+                <td style="border: 0"></td>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in simulations %}
+            <tr>
+                <td>{{ s.date_creation|date:"d/m/Y" }}<small>{{ s.date_creation|date:"H:i" }}</small></td>
+                <td><div class="maths">({{ s.numerateur_texte }}) / ({{ s.denominateur_texte }})</div></td>
+                <td>{{ s.entree_texte }}<small>A = {{ s.amplitude|floatformat:"-4" }}, {{ s.duree|floatformat:"-3" }} s</small></td>
+                <td class="etat {% if s.stabilite == 'Stable' %}ok{% elif s.stabilite == 'Instable' %}bad{% elif s.stabilite %}warn{% endif %}">{{ s.stabilite|default:"—" }}</td>
+                <td>{{ s.valeur_finale|default:"—" }}</td>
+                <td>{{ s.depassement|default:"—" }}</td>
+                <td>
+                    <div class="actions">
+                        <form method="POST" action="{% url 'reprendre_simulation' s.id %}">
+                            {% csrf_token %}
+                            <button class="btn" type="submit">Reprendre</button>
+                        </form>
+                        <form method="POST" action="{% url 'supprimer_simulation' s.id %}" onsubmit="return confirm('Supprimer cette simulation ?');">
+                            {% csrf_token %}
+                            <button class="btn effacer" type="submit">Supprimer</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script src="{% static 'simulator/maths.js' %}"></script>
+
+{% else %}
+
+<div class="p empty">
+    <h2>Aucune simulation enregistrée</h2>
+    <p>Chaque simulation que vous lancez s’ajoute ici.</p>
+    <a class="btn" href="{% url 'index' %}">Lancer une simulation</a>
+</div>
+
+{% endif %}
+
 {% endblock %}

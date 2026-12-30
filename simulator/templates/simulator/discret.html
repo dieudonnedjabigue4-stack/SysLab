@@ -1,0 +1,136 @@
+{% extends "simulator/base.html" %}
+{% load static %}
+
+{% block title %}Passage en Z - SysLab{% endblock %}
+
+{% block extra_style %}
+<style>
+.titre-page { margin: 0 0 18px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+.carte { padding: 18px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.carte h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+.carte p { margin: 10px 0 0; font-size: 14.5px; line-height: 1.55; }
+.grille { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+.colonne { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.note { color: var(--muted); }
+.formule { font-family: var(--math); font-size: 21px; overflow-x: auto; overflow-y: hidden; padding: 3px 0; }
+.maths math { font-family: "Cambria Math", "STIX Two Math", math; }
+
+.champ { display: block; margin-bottom: 7px; color: #3B4A6B; font-size: 13.5px; font-weight: 500; }
+.te { width: 100%; height: 44px; margin-bottom: 16px; padding: 0 12px; color: var(--text); background: #FFFFFF; border: 1px solid #A9B9D6; border-radius: 7px; font-size: 16px; }
+.methodes { display: grid; gap: 4px; margin-bottom: 16px; padding: 0; background: var(--indigo-soft); border-radius: 7px; }
+.methodes label { position: relative; display: flex; align-items: center; min-height: 42px; padding: 0 14px; color: #3B4A6B; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.methodes input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.methodes label:has(input:checked) { color: #FFFFFF; background: var(--nuit); }
+.methodes label:has(input:focus-visible) { outline: 2px solid var(--bleu); outline-offset: 2px; }
+.convertir { width: 100%; min-height: 48px; font-size: 16px; }
+
+.recurrence { padding: 14px 16px; background: var(--indigo-soft); border-radius: 7px; font-family: var(--math); font-size: 19px; line-height: 1.6; overflow-wrap: anywhere; }
+.tableau { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tableau th, .tableau td { padding: 11px 14px; border: 1px solid var(--border); text-align: left; line-height: 1.45; }
+.tableau thead th { background: var(--indigo-soft); font-size: 14px; font-weight: 600; }
+
+@media (max-width: 1080px) { .grille { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<h1 class="titre-page">Passage en Z</h1>
+
+{% if has_simulation %}
+
+{% if error %}
+<div class="err" role="alert"><strong>Erreur :</strong> {{ error }}</div>
+{% endif %}
+
+<div class="grille">
+
+    <div class="colonne">
+        <section class="carte">
+            <h2>Système continu</h2>
+            <div class="formule maths">H(p) = ({{ numerateur }}) / ({{ denominateur }})</div>
+        </section>
+
+        <form method="GET" class="carte" autocomplete="off">
+            <h2>Échantillonnage</h2>
+            <label class="champ" for="te">Période Te (s)</label>
+            <input class="te" id="te" name="te" value="{{ te }}" inputmode="decimal">
+
+            <span class="champ">Méthode</span>
+            <div class="methodes" role="radiogroup" aria-label="Méthode">
+                {% for cle, nom in methodes %}
+                <label><input type="radio" name="methode" value="{{ cle }}" {% if cle == methode %}checked{% endif %}>{{ nom }}</label>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn convertir">Calculer H(z)</button>
+            <p class="note">Valeur conseillée pour ce système : {{ conseil }} s.</p>
+        </form>
+    </div>
+
+    <div class="colonne">
+        {% if discret %}
+
+        <section class="carte">
+            <h2>Fonction de transfert en z</h2>
+            <div class="formule maths">H(z) = ({{ discret.numerateur }}) / ({{ discret.denominateur }})</div>
+            <p class="{{ discret.avis.classe }}"><b>{{ discret.avis.texte }}</b></p>
+        </section>
+
+        <section class="carte">
+            <h2>Sortie continue et sortie échantillonnée</h2>
+            <div data-graphe="discret"></div>
+        </section>
+
+        <section class="carte">
+            <h2>Équation à programmer</h2>
+            <div class="recurrence">{{ discret.recurrence }}</div>
+            <p class="note">y(k) est la sortie à l’instant k × Te, et u(k) l’entrée. C’est cette ligne qu’on écrit dans un microcontrôleur, toutes les {{ discret.te }} s ({{ discret.fe }} Hz).</p>
+        </section>
+
+        <section class="carte">
+            <h2>Méthode : {{ discret.nom }}</h2>
+            <div class="formule maths">{{ discret.formule }}</div>
+            <p class="note">{{ discret.explication }}</p>
+        </section>
+
+        <section class="carte">
+            <h2>Stabilité en z</h2>
+            {% if discret.poles %}
+            <table class="tableau">
+                <thead><tr><th scope="col">Pôle en z</th><th scope="col">Module |z|</th><th scope="col">Position</th></tr></thead>
+                <tbody>
+                    {% for p in discret.poles %}
+                    <tr><td>{{ p.z }}</td><td>{{ p.module }}</td><td class="{{ p.classe }}"><b>{{ p.position }}</b></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+            <p><b class="{% if discret.stable %}ok{% else %}bad{% endif %}">{% if discret.stable %}Stable{% else %}Non stable{% endif %}</b> : en z, un système est stable si tous ses pôles sont dans le cercle de rayon 1.</p>
+            {% if discret.stabilite_changee %}
+            <p class="warn"><b>Attention : la stabilité n’est pas la même qu’en p. Réduisez Te ou changez de méthode.</b></p>
+            {% endif %}
+        </section>
+
+        {% endif %}
+    </div>
+
+</div>
+
+<script src="{% static 'simulator/maths.js' %}"></script>
+{% if discret %}
+{{ discret.traces|json_script:"traces" }}
+<script src="{% static 'simulator/graphe.js' %}"></script>
+{% endif %}
+
+{% else %}
+
+<div class="p empty">
+    <h2>Aucune simulation disponible</h2>
+    <p>Lancez d’abord une simulation, puis revenez ici pour passer en z.</p>
+    <a class="btn" href="{% url 'index' %}">Aller à la simulation</a>
+</div>
+
+{% endif %}
+
+{% endblock %}

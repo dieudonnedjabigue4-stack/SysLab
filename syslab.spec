@@ -1,23 +1,31 @@
-﻿
-# Configuration PyInstaller pour SysLab
+﻿# Configuration PyInstaller pour SysLab
 
+import os
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_all, collect_submodules
+
+# PyInstaller charge les réglages de Django pendant la construction.
+# Ces valeurs ne servent qu'à ce moment : desktop.py crée sa propre clé.
+os.environ["DJANGO_SETTINGS_MODULE"] = "src.settings"
+os.environ["SYSLAB_DEBUG"] = "1"
+os.environ["SYSLAB_SECRET_KEY"] = (
+    "cle-de-construction-syslab-a-ne-jamais-utiliser-en-production"
+)
 
 # Chemin du dossier contenant ce fichier .spec
 ROOT = Path(SPECPATH)
 
-# Chemin absolu de l'icÃ´ne
+# Chemin absolu de l'icône
 ICON_PATH = ROOT / "sys-logo.ico"
 
 if not ICON_PATH.exists():
-    raise FileNotFoundError(f"IcÃ´ne introuvable : {ICON_PATH}")
+    raise FileNotFoundError(f"Icône introuvable : {ICON_PATH}")
 
 datas = []
 binaries = []
 hiddenimports = []
 
-# BibliothÃ¨ques scientifiques et graphiques
+# Bibliothèques scientifiques et graphiques
 for package in [
     "numpy",
     "scipy",
@@ -31,7 +39,7 @@ for package in [
     binaries += package_binaries
     hiddenimports += package_hidden
 
-# Modules chargÃ©s dynamiquement par Django
+# Modules chargés dynamiquement par Django
 hiddenimports += collect_submodules("config")
 hiddenimports += collect_submodules("src")
 hiddenimports += ["src", "src.settings", "src.urls", "src.asgi", "src.views"]
@@ -55,6 +63,10 @@ a = Analysis(
     excludes=[],
     noarchive=False,
 )
+
+# Ne jamais livrer la base de données ni la clé du développeur.
+PRIVES = (".sqlite3", ".sqlite3-journal", ".db", ".env", "secret.key", ".log")
+a.datas = [d for d in a.datas if not d[0].lower().endswith(PRIVES)]
 
 pyz = PYZ(a.pure)
 

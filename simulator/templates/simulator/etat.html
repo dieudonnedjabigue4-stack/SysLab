@@ -1,0 +1,194 @@
+{% extends "simulator/base.html" %}
+{% load static %}
+
+{% block title %}Représentation d’état - SysLab{% endblock %}
+
+{% block extra_style %}
+<style>
+.titre-page { margin: 0 0 18px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+.carte { padding: 18px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.carte h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+.carte p { margin: 10px 0 0; font-size: 14.5px; line-height: 1.55; }
+.grille { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 20px; align-items: start; }
+.colonne { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.note { color: var(--muted); }
+.formule { font-family: var(--math); font-size: 20px; overflow-x: auto; overflow-y: hidden; padding: 3px 0; }
+.maths math { font-family: "Cambria Math", "STIX Two Math", math; }
+
+.ordre { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; font-size: 14.5px; }
+.ordre select { height: 40px; padding: 0 12px; color: var(--text); background: #FFFFFF; border: 1px solid #A9B9D6; border-radius: 7px; font-size: 16px; }
+.saisie-matrices { display: flex; flex-wrap: wrap; gap: 16px 20px; margin-bottom: 18px; }
+.saisie-matrices > div { max-width: 100%; }
+.saisie-matrices b { display: block; margin-bottom: 6px; font-family: var(--math); font-size: 20px; font-style: italic; font-weight: 400; }
+.cases { display: grid; gap: 5px; padding: 6px 8px; overflow-x: auto; border: solid var(--nuit); border-width: 0 2px; border-radius: 6px; }
+.cases input { width: 58px; height: 38px; padding: 0 4px; color: var(--text); background: #F6F9FE; border: 1px solid #A9B9D6; border-radius: 6px; font-family: var(--math); font-size: 17px; text-align: center; }
+.calculer { width: 100%; min-height: 48px; font-size: 16px; }
+
+.matrices { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 30px; margin-top: 14px; }
+.matrice { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; overflow-x: auto; font-family: var(--math); font-size: 19px; }
+.matrice i { white-space: nowrap; }
+.crochets { padding: 2px 6px; border: solid var(--nuit); border-width: 0 2px; border-radius: 5px; }
+.crochets td { padding: 3px 9px; text-align: center; white-space: nowrap; }
+
+.tableau { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tableau th, .tableau td { padding: 11px 14px; border: 1px solid var(--border); text-align: left; line-height: 1.45; }
+.tableau thead th { background: var(--indigo-soft); font-size: 14px; font-weight: 600; }
+.tableau tbody th { font-weight: 600; white-space: nowrap; }
+.simuler { margin-top: 16px; }
+
+@media (max-width: 1080px) { .grille { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<h1 class="titre-page">Représentation d’état</h1>
+
+{% if error %}
+<div class="err" role="alert"><strong>Erreur :</strong> {{ error }}</div>
+{% endif %}
+
+<div class="grille">
+
+    <div class="colonne">
+        <form method="POST" class="carte" autocomplete="off">
+            {% csrf_token %}
+            <h2>Matrices du système</h2>
+
+            <div class="ordre">
+                <label for="ordre">Ordre du système</label>
+                <select id="ordre" name="ordre">
+                    {% for n in ordres %}<option value="{{ n }}" {% if n == ordre %}selected{% endif %}>{{ n }}</option>{% endfor %}
+                </select>
+            </div>
+
+            <div class="saisie-matrices" id="saisie-matrices"></div>
+
+            <button type="submit" class="btn calculer">Calculer H(p)</button>
+
+            <p class="note">{% if info %}{{ info }}{% elif depuis_simulation %}Ces matrices viennent de votre simulation. Vous pouvez les modifier.{% else %}Une case vide compte pour 0.{% endif %}</p>
+        </form>
+    </div>
+
+    <div class="colonne">
+        {% if etat %}
+
+        <section class="carte">
+            <h2>Équations d’état</h2>
+            <div class="formule">ẋ = A x + B u &nbsp;&nbsp;et&nbsp;&nbsp; y = C x + D u</div>
+            <div class="matrices">
+                {% include "simulator/_matrice.html" with nom="A" m=etat.matrices.A %}
+                {% include "simulator/_matrice.html" with nom="B" m=etat.matrices.B %}
+                {% include "simulator/_matrice.html" with nom="C" m=etat.matrices.C %}
+                {% include "simulator/_matrice.html" with nom="D" m=etat.matrices.D %}
+            </div>
+        </section>
+
+        <section class="carte">
+            <h2>Fonction de transfert</h2>
+            <div class="formule">H(p) = C (pI − A)<sup>−1</sup> B + D</div>
+            <p>1. Le dénominateur est le déterminant de (pI − A) :</p>
+            <div class="formule maths">D(p) = {{ etat.denominateur }}</div>
+            <p>2. Le produit C × adj(pI − A) × B donne :</p>
+            <div class="formule maths">{{ etat.adjointe }}</div>
+            <p>3. On divise, puis on ajoute D = {{ etat.d }} :</p>
+            <div class="formule maths">H(p) = ({{ etat.numerateur }}) / ({{ etat.denominateur }})</div>
+            {% if etat.nul %}
+            <p class="bad">H(p) = 0 : l’entrée n’agit pas sur la sortie.</p>
+            {% elif not depuis_simulation %}
+            <form method="POST" action="{% url 'index' %}">
+                {% csrf_token %}
+                <input type="hidden" name="numerator" value="{{ etat.coef_num }}">
+                <input type="hidden" name="denominator" value="{{ etat.coef_den }}">
+                <input type="hidden" name="input_type" value="step">
+                <input type="hidden" name="amplitude" value="{{ amplitude }}">
+                <input type="hidden" name="duration" value="{{ duree }}">
+                <button class="btn simuler" type="submit">Simuler ce système</button>
+            </form>
+            {% endif %}
+        </section>
+
+        <section class="carte">
+            <h2>Propriétés</h2>
+            <table class="tableau">
+                <thead><tr><th scope="col">Propriété</th><th scope="col">Résultat</th><th scope="col">Pourquoi</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Stable</th><td class="{% if etat.stabilite == 'Stable' %}ok{% else %}bad{% endif %}"><b>{% if etat.stabilite == "Stable" %}Oui{% else %}Non{% endif %}</b></td><td>Valeurs propres de A : {% for v in etat.valeurs %}{{ v.texte }} ({{ v.cote }}){% if not forloop.last %} ; {% endif %}{% endfor %}</td></tr>
+                    <tr><th scope="row">Commandable</th><td class="{% if etat.commandable %}ok{% else %}bad{% endif %}"><b>{% if etat.commandable %}Oui{% else %}Non{% endif %}</b></td><td>Rang de [B, AB, …] = {{ etat.rang_c }}, pour un ordre {{ etat.ordre }}</td></tr>
+                    <tr><th scope="row">Observable</th><td class="{% if etat.observable %}ok{% else %}bad{% endif %}"><b>{% if etat.observable %}Oui{% else %}Non{% endif %}</b></td><td>Rang de [C ; CA ; …] = {{ etat.rang_o }}, pour un ordre {{ etat.ordre }}</td></tr>
+                </tbody>
+            </table>
+            {% if not etat.commandable or not etat.observable %}
+            <p class="note">Un pôle se simplifie avec un zéro dans H(p) : la fonction de transfert ne montre pas tout le système.</p>
+            {% endif %}
+        </section>
+
+        <section class="carte">
+            <h2>Point critique (point d’équilibre)</h2>
+            {% if etat.critique %}
+            <p class="note" style="margin-top: 0">C’est l’état où plus rien ne bouge : ẋ = 0, donc x = −A<sup>−1</sup> B u, avec u = {{ etat.entree }}.</p>
+            <table class="tableau" style="margin-top: 12px">
+                <tbody>
+                    {% for i, v in etat.critique.x %}<tr><th scope="row">x<sub>{{ i }}</sub></th><td>{{ v }}</td></tr>{% endfor %}
+                    <tr><th scope="row">Sortie y</th><td>{{ etat.critique.y }}</td></tr>
+                    <tr><th scope="row">Nature</th><td><b>{{ etat.critique.nature }}</b></td></tr>
+                </tbody>
+            </table>
+            {% else %}
+            <p style="margin-top: 0">Pas de point critique unique : A a une valeur propre nulle (intégrateur), donc on ne peut pas l’inverser.</p>
+            {% endif %}
+        </section>
+
+        {% else %}
+
+        <div class="p empty">
+            <h2>Entrez vos matrices</h2>
+            <p>Choisissez l’ordre, remplissez A, B, C et D, puis cliquez sur Calculer H(p).</p>
+        </div>
+
+        {% endif %}
+    </div>
+
+</div>
+
+{{ cases|json_script:"cases" }}
+<script src="{% static 'simulator/maths.js' %}"></script>
+<script>
+/* Dessine les cases des matrices selon l'ordre choisi, sans perdre les valeurs. */
+(function () {
+    var valeurs = JSON.parse(document.getElementById("cases").textContent);
+    var zone = document.getElementById("saisie-matrices");
+    var ordre = document.getElementById("ordre");
+
+    function dessiner() {
+        var n = Number(ordre.value);
+        zone.replaceChildren();
+        [["A", n, n], ["B", n, 1], ["C", 1, n], ["D", 1, 1]].forEach(function (m) {
+            var bloc = document.createElement("div");
+            var nom = document.createElement("b");
+            nom.textContent = m[0];
+            var cases = document.createElement("div");
+            cases.className = "cases";
+            cases.style.gridTemplateColumns = "repeat(" + m[2] + ", 58px)";
+            for (var i = 0; i < m[1]; i++) {
+                for (var j = 0; j < m[2]; j++) {
+                    var c = document.createElement("input");
+                    c.name = m[0] + "_" + i + "_" + j;
+                    c.inputMode = "decimal";
+                    c.value = valeurs[c.name] || "";
+                    c.placeholder = "0";
+                    c.setAttribute("aria-label", m[0] + ", ligne " + (i + 1) + ", colonne " + (j + 1));
+                    c.addEventListener("input", function (e) { valeurs[e.target.name] = e.target.value; });
+                    cases.appendChild(c);
+                }
+            }
+            bloc.append(nom, cases);
+            zone.appendChild(bloc);
+        });
+    }
+    ordre.addEventListener("change", dessiner);
+    dessiner();
+})();
+</script>
+
+{% endblock %}

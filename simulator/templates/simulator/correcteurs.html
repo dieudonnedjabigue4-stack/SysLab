@@ -1,524 +1,226 @@
-
 {% extends "simulator/base.html" %}
+{% load static l10n %}
 
 {% block title %}Correcteurs - SysLab{% endblock %}
 
+{% block extra_style %}
+<style>
+.titre-page { margin: 0 0 18px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+.carte { padding: 18px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.carte h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+.grille { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+.colonne { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+.formule { font-family: var(--math); font-size: 21px; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.formule + .formule { margin-top: 14px; }
+.maths math { font-family: "Cambria Math", "STIX Two Math", math; }
+
+.types { display: flex; gap: 4px; margin-bottom: 16px; background: var(--indigo-soft); border-radius: 7px; }
+.types label { position: relative; display: flex; flex: 1; align-items: center; justify-content: center; min-height: 44px; color: #3B4A6B; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.types input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.types label:has(input:checked) { color: #FFFFFF; background: var(--nuit); }
+.types label:has(input:focus-visible) { outline: 2px solid var(--bleu); outline-offset: 2px; }
+.gain { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-size: 14.5px; }
+.gain[hidden] { display: none; }
+.gain input { width: 110px; height: 44px; padding: 0 12px; color: var(--text); background: #FFFFFF; border: 1px solid #A9B9D6; border-radius: 7px; font-size: 16px; }
+.appliquer { width: 100%; min-height: 48px; margin-top: 4px; font-size: 16px; }
+
+.auto p { margin: 0 0 12px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+.choix { padding: 18px 20px; color: #FFFFFF; background: var(--nuit); border-radius: 10px; }
+.choix h2 { margin: 0 0 8px; font-size: 21px; font-weight: 700; }
+.choix p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.55; }
+.choix .gains { display: flex; flex-wrap: wrap; gap: 4px 26px; font-size: 17px; }
+.choix .reserve { margin-top: 8px; color: #FFE2A8; }
+
+.tableau { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tableau th, .tableau td { padding: 11px 14px; border: 1px solid var(--border); text-align: left; line-height: 1.45; }
+.tableau thead th { background: var(--indigo-soft); font-size: 14px; font-weight: 600; }
+.tableau tbody th { font-weight: 600; white-space: nowrap; }
+.tableau td:nth-child(2) { white-space: nowrap; }
+.tableau + .btn { margin-top: 16px; }
+
+.plus summary { font-size: 16px; font-weight: 600; cursor: pointer; }
+.plus h2 { margin: 22px 0 8px; }
+
+@media (max-width: 1080px) { .grille { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
 {% block content %}
 
-<style>
-.correcteurs-page {
-    max-width: 1100px;
-    margin: auto;
-    padding: 20px;
-}
+<h1 class="titre-page">Correcteurs</h1>
 
-.correcteurs-page h1 {
-    margin-bottom: 10px;
-    color: #1e293b;
-}
+{% if has_simulation %}
 
-.correcteurs-page h2 {
-    color: #334155;
-    margin-bottom: 18px;
-}
+{% if error %}
+<div class="err" role="alert"><strong>Erreur :</strong> {{ error }}</div>
+{% endif %}
 
-.correcteurs-page h3 {
-    color: #475569;
-    margin-top: 20px;
-}
+<div class="grille">
 
-.panel {
-    background: white;
-    padding: 24px;
-    margin-bottom: 22px;
-    border-radius: 12px;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
-}
+    <div class="colonne">
+        <section class="carte">
+            <h2>Système étudié</h2>
+            <div class="formule maths">H(p) = ({{ numerateur_initial }}) / ({{ denominateur_initial }})</div>
+        </section>
 
-.system-info {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 15px;
-}
+        <form method="POST" class="carte auto">
+            {% csrf_token %}
+            <h2>Choix automatique</h2>
+            <p>SysLab essaie P, PI, PD et PID, puis garde le plus simple qui convient.</p>
+            <button type="submit" name="auto" value="1" class="btn appliquer">Choisir le correcteur</button>
+        </form>
 
-.info-item {
-    background: #f8fafc;
-    padding: 15px;
-    border-radius: 8px;
-    border: 1px solid #e2e8f0;
-    overflow-wrap: anywhere;
-}
+        <form method="POST" class="carte" autocomplete="off">
+            {% csrf_token %}
+            <h2>Réglage à la main</h2>
 
-.info-item strong {
-    display: block;
-    margin-bottom: 8px;
-    color: #475569;
-}
-
-.corrector-options {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 12px;
-    margin: 18px 0;
-}
-
-.corrector-option {
-    padding: 14px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    cursor: pointer;
-    background: #f8fafc;
-}
-
-.corrector-option:has(input:checked) {
-    border: 2px solid #4f46e5;
-    background: #eef2ff;
-}
-
-.corrector-option input {
-    margin-right: 8px;
-}
-
-.gain-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 18px;
-    margin-top: 20px;
-}
-
-.gain-field label {
-    display: block;
-    font-weight: 600;
-    margin-bottom: 8px;
-}
-
-.gain-field input {
-    width: 100%;
-    padding: 11px;
-    border: 1px solid #cbd5e1;
-    border-radius: 7px;
-    box-sizing: border-box;
-}
-
-.help-text {
-    color: #64748b;
-    font-size: 13px;
-    margin-top: 6px;
-}
-
-.btn-primary {
-    display: inline-block;
-    border: none;
-    background: #4f46e5;
-    color: white;
-    padding: 12px 22px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 600;
-    margin-top: 20px;
-}
-
-.btn-primary:hover {
-    background: #4338ca;
-}
-
-.alert {
-    padding: 14px;
-    border-radius: 8px;
-    margin-bottom: 18px;
-}
-
-.alert-error {
-    color: #991b1b;
-    background: #fee2e2;
-}
-
-.alert-success {
-    color: #166534;
-    background: #dcfce7;
-}
-
-.result-image {
-    display: block;
-    width: 100%;
-    max-width: 850px;
-    height: auto;
-    margin: 15px auto 25px;
-    border-radius: 8px;
-    border: 1px solid #e2e8f0;
-}
-
-.result-text {
-    background: #f8fafc;
-    padding: 14px;
-    border-radius: 8px;
-    margin-bottom: 12px;
-    overflow-wrap: anywhere;
-}
-
-.result-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 12px;
-}
-
-.result-table th,
-.result-table td {
-    padding: 11px;
-    text-align: left;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.result-table th {
-    background: #f8fafc;
-}
-
-@media (max-width: 600px) {
-    .correcteurs-page {
-        padding: 10px;
-    }
-
-    .panel {
-        padding: 16px;
-    }
-
-    .result-table {
-        font-size: 13px;
-    }
-}
-</style>
-
-<div class="correcteurs-page">
-
-    <h1>Étude des correcteurs</h1>
-
-    <p>
-        Cette page permet d'étudier l'effet des correcteurs
-        P, PI, PD et PID sur le comportement du système.
-    </p>
-
-    {% if error %}
-        <div class="alert alert-error">
-            {{ error }}
-        </div>
-    {% endif %}
-
-    {% if success %}
-        <div class="alert alert-success">
-            {{ success }}
-        </div>
-    {% endif %}
-
-    {% if has_simulation %}
-
-        <!-- INFORMATIONS DU SYSTEME INITIAL -->
-
-        <div class="panel">
-            <h2>1. Système initial</h2>
-
-            <div class="system-info">
-
-                <div class="info-item">
-                    <strong>Numérateur initial</strong>
-                    {{ numerator_display }}
-                </div>
-
-                <div class="info-item">
-                    <strong>Dénominateur initial</strong>
-                    {{ denominator_display }}
-                </div>
-
-                <div class="info-item">
-                    <strong>Durée de simulation</strong>
-                    {{ duration }} s
-                </div>
-
+            <div class="types" role="radiogroup" aria-label="Type de correcteur">
+                <label><input type="radio" name="type_correcteur" value="P" {% if corrector_type == "P" %}checked{% endif %}>P</label>
+                <label><input type="radio" name="type_correcteur" value="PI" {% if corrector_type == "PI" %}checked{% endif %}>PI</label>
+                <label><input type="radio" name="type_correcteur" value="PD" {% if corrector_type == "PD" %}checked{% endif %}>PD</label>
+                <label><input type="radio" name="type_correcteur" value="PID" {% if corrector_type == "PID" %}checked{% endif %}>PID</label>
             </div>
-        </div>
 
-        <!-- FORMULAIRE DU CORRECTEUR -->
+            <div class="gain" data-lettre="P">
+                <label for="kp">Proportionnel Kp</label>
+                <input type="number" step="any" name="kp" id="kp" value="{{ kp|unlocalize }}">
+            </div>
+            <div class="gain" data-lettre="I">
+                <label for="ki">Intégral Ki</label>
+                <input type="number" step="any" name="ki" id="ki" value="{{ ki|unlocalize }}">
+            </div>
+            <div class="gain" data-lettre="D">
+                <label for="kd">Dérivé Kd</label>
+                <input type="number" step="any" name="kd" id="kd" value="{{ kd|unlocalize }}">
+            </div>
 
-        <div class="panel">
-            <h2>2. Choix du correcteur</h2>
+            <button type="submit" class="btn ghost appliquer">Appliquer ces gains</button>
+        </form>
+    </div>
 
-            <form method="POST">
-                {% csrf_token %}
-
-                <label><strong>Type de correcteur :</strong></label>
-
-                <div class="corrector-options">
-
-                    <label class="corrector-option">
-                        <input
-                            type="radio"
-                            name="type_correcteur"
-                            value="P"
-                            {% if corrector_type == "P" %}checked{% endif %}
-                        >
-                        Correcteur P
-                    </label>
-
-                    <label class="corrector-option">
-                        <input
-                            type="radio"
-                            name="type_correcteur"
-                            value="PI"
-                            {% if corrector_type == "PI" %}checked{% endif %}
-                        >
-                        Correcteur PI
-                    </label>
-
-                    <label class="corrector-option">
-                        <input
-                            type="radio"
-                            name="type_correcteur"
-                            value="PD"
-                            {% if corrector_type == "PD" %}checked{% endif %}
-                        >
-                        Correcteur PD
-                    </label>
-
-                    <label class="corrector-option">
-                        <input
-                            type="radio"
-                            name="type_correcteur"
-                            value="PID"
-                            {% if corrector_type == "PID" %}checked{% endif %}
-                        >
-                        Correcteur PID
-                    </label>
-
-                </div>
-
-                <h3>Réglage des gains</h3>
-
-                <div class="gain-grid">
-
-                    <div class="gain-field">
-                        <label for="kp">Gain proportionnel (Kp)</label>
-                        <input
-                            type="number"
-                            step="any"
-                            name="kp"
-                            id="kp"
-                            value="{{ kp }}"
-                            required
-                        >
-                        <p class="help-text">
-                            Gain proportionnel du correcteur.
-                        </p>
-                    </div>
-
-                    <div class="gain-field">
-                        <label for="ki">Gain intégral (Ki)</label>
-                        <input
-                            type="number"
-                            step="any"
-                            name="ki"
-                            id="ki"
-                            value="{{ ki }}"
-                        >
-                        <p class="help-text">
-                            Utilisé pour les correcteurs PI et PID.
-                        </p>
-                    </div>
-
-                    <div class="gain-field">
-                        <label for="kd">Gain dérivé (Kd)</label>
-                        <input
-                            type="number"
-                            step="any"
-                            name="kd"
-                            id="kd"
-                            value="{{ kd }}"
-                        >
-                        <p class="help-text">
-                            Utilisé pour les correcteurs PD et PID.
-                        </p>
-                    </div>
-
-                </div>
-
-                <button type="submit" class="btn-primary">
-                    Appliquer le correcteur
-                </button>
-
-            </form>
-        </div>
-
-        <!-- RESULTATS DU SYSTEME CORRIGE -->
-
+    <div class="colonne">
         {% if correction %}
 
-            <div class="panel">
-                <h2>3. Fonction de transfert corrigée</h2>
-
-                <div class="result-text">
-                    <strong>Numérateur corrigé :</strong>
-                    <p>{{ correction.numerateur_corrige }}</p>
-                </div>
-
-                <div class="result-text">
-                    <strong>Dénominateur corrigé :</strong>
-                    <p>{{ correction.denominateur_corrige }}</p>
-                </div>
-
-            </div>
-
-            <!-- IDENTIFICATION -->
-
-            {% if correction.resultats.identification %}
-                <div class="panel">
-                    <h2>4. Identification du système corrigé</h2>
-
-                    <table class="result-table">
-                        <thead>
-                            <tr>
-                                <th>Indicateur</th>
-                                <th>Résultat</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {% for nom, valeur in correction.resultats.identification %}
-                                <tr>
-                                    <td>{{ nom }}</td>
-                                    <td>{{ valeur }}</td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+        {% if choix %}
+        <section class="choix">
+            <h2>Correcteur choisi : {{ choix.type }}</h2>
+            <p class="gains">{% for nom, valeur in choix.gains %}<span>{{ nom }} = <b>{{ valeur }}</b></span>{% endfor %}</p>
+            {% if not choix.complet %}
+            <p class="reserve">C’est le meilleur réglage trouvé, mais le système corrigé n’est pas encore {{ choix.manque|join:" ni " }}.</p>
+            {% elif not choix.utile %}
+            <p class="reserve">Le système était déjà bon : ce correcteur n’est pas indispensable.</p>
             {% endif %}
-
-            <!-- PERFORMANCES -->
-
-            {% if correction.resultats.performance %}
-                <div class="panel">
-                    <h2>5. Performances du système corrigé</h2>
-
-                    <table class="result-table">
-                        <thead>
-                            <tr>
-                                <th>Indicateur</th>
-                                <th>Valeur</th>
-                                <th>Formule</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {% for nom, valeur, formule in correction.resultats.performance %}
-                                <tr>
-                                    <td>{{ nom }}</td>
-                                    <td>{{ valeur }}</td>
-                                    <td>{{ formule }}</td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+            {% for r in choix.raisons %}{% if r.action == "Sans I" %}<p>Pas besoin d’action I : {{ r.texte }}</p>{% endif %}{% endfor %}
+            {% if choix.essais %}
+            <p>Essayé avant : {% for e in choix.essais %}{{ e.nom }} ({{ e.manque }}){% if not forloop.last %}, {% endif %}{% endfor %}.</p>
             {% endif %}
-
-            <!-- STABILITE -->
-
-            <div class="panel">
-                <h2>6. Stabilité du système corrigé</h2>
-
-                <div class="result-text">
-                    {{ correction.resultats.stability }}
-                </div>
-            </div>
-
-            <!-- CONCLUSION -->
-
-            {% if correction.resultats.conclusion %}
-                <div class="panel">
-                    <h2>7. Conclusion</h2>
-
-                    {% for nom, texte in correction.resultats.conclusion %}
-                        <div class="result-text">
-                            <strong>{{ nom }} :</strong>
-                            {{ texte }}
-                        </div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-
-            <!-- COURBES DU SYSTEME CORRIGE -->
-
-            {% if correction.resultats.images %}
-                <div class="panel">
-
-                    <h2>8. Courbes du système corrigé</h2>
-
-                    <p>
-                        Les courbes suivantes représentent les réponses
-                        du système après application du correcteur.
-                    </p>
-
-                    {% for nom, image in correction.resultats.images.items %}
-
-                        <div class="result-text">
-                            <h3>
-                                {% if nom == "selected" %}
-                                    Réponse à l'entrée choisie
-                                {% elif nom == "impulse" %}
-                                    Réponse impulsionnelle
-                                {% elif nom == "pulse" %}
-                                    Réponse à une impulsion rectangulaire
-                                {% elif nom == "pz" %}
-                                    Carte des pôles et des zéros
-                                {% elif nom == "bode" %}
-                                    Diagramme de Bode
-                                {% elif nom == "nyquist" %}
-                                    Diagramme de Nyquist
-                                {% elif nom == "nichols" %}
-                                    Diagramme de Black-Nichols
-                                {% else %}
-                                    {{ nom }}
-                                {% endif %}
-                            </h3>
-
-                            <img
-                                class="result-image"
-                                src="{{ image }}"
-                                alt="Courbe du système corrigé : {{ nom }}"
-                            >
-                        </div>
-
-                    {% endfor %}
-
-                </div>
-
-            {% else %}
-
-                <div class="panel">
-                    <p>
-                        Aucune courbe n'a été générée pour le système corrigé.
-                    </p>
-                </div>
-
-            {% endif %}
-
+        </section>
         {% endif %}
 
-    {% else %}
+        <section class="carte">
+            <h2>Effet du correcteur {{ corrector_type }}</h2>
+            <table class="tableau">
+                <thead>
+                    <tr><th scope="col">Action</th><th scope="col">Gain</th><th scope="col">Effet</th></tr>
+                </thead>
+                <tbody>
+                    <tr><th scope="row">Proportionnelle (P)</th><td>Kp = <b>{{ gains.kp }}</b></td><td>Rend la réponse plus rapide</td></tr>
+                    {% if "I" in corrector_type %}
+                    <tr><th scope="row">Intégrale (I)</th><td>Ki = <b>{{ gains.ki }}</b></td><td>Annule l’erreur statique</td></tr>
+                    {% endif %}
+                    {% if "D" in corrector_type %}
+                    <tr><th scope="row">Dérivée (D)</th><td>Kd = <b>{{ gains.kd }}</b></td><td>Stabilise la boucle et limite le dépassement</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </section>
 
-        <div class="panel">
-            <h2>Aucune simulation disponible</h2>
+        <section class="carte">
+            <h2>Réponse du système corrigé</h2>
+            <div data-graphe="selected"></div>
+        </section>
 
-            <p>
-                Veuillez d'abord effectuer une simulation
-                sur la page principale avant d'appliquer un correcteur.
-            </p>
+        <section class="carte">
+            <h2>Performances du système corrigé</h2>
+            <table class="tableau">
+                <thead>
+                    <tr><th scope="col">Critère</th><th scope="col">Résultat</th><th scope="col">Valeur obtenue</th></tr>
+                </thead>
+                <tbody>
+                    {% for p in performances %}
+                    <tr><th scope="row">{{ p.b.nom }}</th><td class="{{ p.b.classe }}"><b>{{ p.b.reponse }}</b></td><td>{{ p.b.raison }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <a class="btn ghost" href="{% url 'comparaison' %}">Comparer avec le système initial</a>
+        </section>
 
-            <a href="{% url 'index' %}" class="btn-primary">
-                Effectuer une simulation
-            </a>
+        <section class="carte">
+            <h2>Fonction de transfert du système corrigé</h2>
+            <div class="formule maths">H_c(p) = ({{ numerateur_corrige }}) / ({{ denominateur_corrige }})</div>
+        </section>
+
+        <details class="carte plus">
+            <summary>Voir les pôles, Bode et Nyquist du système corrigé</summary>
+            <h2>Pôles et zéros</h2>
+            <div data-graphe="pz"></div>
+            <h2>Bode</h2>
+            <div data-graphe="bode_gain" data-groupe="bode"></div>
+            <div data-graphe="bode_phase" data-groupe="bode"></div>
+            <h2>Nyquist</h2>
+            <div data-graphe="nyquist"></div>
+        </details>
+
+        {% else %}
+
+        <div class="p empty">
+            <h2>Choisissez un correcteur</h2>
+            <p>Cliquez sur « Choisir le correcteur », ou réglez les gains vous-même.</p>
         </div>
 
-    {% endif %}
+        {% endif %}
+    </div>
 
 </div>
+
+<script src="{% static 'simulator/maths.js' %}"></script>
+{% if correction %}
+{{ correction.resultats.traces|json_script:"traces" }}
+<script src="{% static 'simulator/graphe.js' %}"></script>
+{% endif %}
+<script>
+/* N'affiche que les gains utiles au correcteur choisi. */
+(function () {
+    var gains = document.querySelectorAll(".gain");
+
+    function actualiser() {
+        var type = document.querySelector("[name=type_correcteur]:checked").value;
+        gains.forEach(function (gain) {
+            var utile = type.indexOf(gain.dataset.lettre) >= 0;
+            var champ = gain.querySelector("input");
+            gain.hidden = !utile;
+            champ.disabled = !utile;
+            champ.required = utile;
+        });
+    }
+
+    document.querySelectorAll("[name=type_correcteur]").forEach(function (choix) {
+        choix.addEventListener("change", actualiser);
+    });
+    actualiser();
+})();
+</script>
+
+{% else %}
+
+<div class="p empty">
+    <h2>Aucune simulation disponible</h2>
+    <p>Lancez d’abord une simulation, puis revenez ici pour corriger le système.</p>
+    <a class="btn" href="{% url 'index' %}">Aller à la simulation</a>
+</div>
+
+{% endif %}
 
 {% endblock %}

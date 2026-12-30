@@ -1,4 +1,3 @@
-
 {% extends "simulator/base.html" %}
 {% load static %}
 
@@ -6,147 +5,47 @@
 
 {% block extra_style %}
 <style>
-    .about-header {
-        text-align: center;
-        padding: 45px 20px;
-        background: #111c32;
-        border: 1px solid #24344f;
-        border-radius: 14px;
-        margin-bottom: 25px;
-    }
-
-    .about-logo {
-        width: 110px;
-        height: 110px;
-        margin: 0 auto 18px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .about-logo img {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        display: block;
-    }
-
-    .about-header h2 {
-        color: #67e8f9;
-        font-size: 30px;
-        margin-bottom: 12px;
-    }
-
-    .about-header p {
-        color: #94a3b8;
-        line-height: 1.7;
-    }
-
-    .about-card {
-        background: #111c32;
-        border: 1px solid #24344f;
-        border-radius: 12px;
-        padding: 25px;
-        margin-bottom: 20px;
-    }
-
-    .about-card h3 {
-        color: #67e8f9;
-        margin-bottom: 14px;
-    }
-
-    .about-card p,
-    .about-card li {
-        color: #cbd5e1;
-        line-height: 1.8;
-    }
-
-    .about-card ul {
-        padding-left: 22px;
-    }
-
-    .developer-info {
-        text-align: center;
-        border-top: 1px solid #24344f;
-        padding-top: 22px;
-        margin-top: 30px;
-        color: #94a3b8;
-        line-height: 1.8;
-    }
-
-    .developer-info strong {
-        color: #67e8f9;
-    }
+.plan { padding: 44px 48px 40px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.plan h1 { margin: 0; font-size: 42px; font-weight: 700; line-height: 1.12; letter-spacing: -.03em; }
+.boucle { display: grid; grid-template-columns: 1fr 80px 250px 80px 1fr; align-items: center; margin: 48px 0 0; }
+.boucle p { margin: 0; color: #3B4A6B; font-size: 16px; line-height: 1.55; }
+.boucle strong { display: block; margin-bottom: 3px; color: var(--nuit); font-size: 19px; }
+.boucle .avant { text-align: right; }
+.fleche { height: 2px; margin: 0 12px; background: var(--nuit); position: relative; }
+.fleche::after { content: ""; position: absolute; top: -5px; right: -1px; border: solid transparent; border-width: 6px 0 6px 11px; border-left-color: var(--nuit); }
+.bloc { display: grid; place-items: center; height: 150px; background: #FFFFFF; border: 3px solid var(--nuit); border-radius: 10px; }
+.bloc img { width: 210px; height: 124px; object-fit: cover; }
+.retour { position: relative; height: 66px; margin: 0 calc((100% - 410px) / 2 - 1px); border: solid var(--bleu); border-width: 0 2px 2px; }
+.retour span { position: absolute; bottom: -12px; left: 50%; padding: 0 14px; color: var(--indigo-dark); background: var(--surface); font-size: 15px; font-weight: 600; white-space: nowrap; transform: translateX(-50%); }
+.auteur { display: flex; align-items: baseline; justify-content: space-between; gap: 40px; margin-top: 52px; padding-top: 24px; border-top: 1px solid var(--border); }
+.auteur h2 { margin: 0 0 4px; font-size: 21px; font-weight: 700; }
+.auteur p { margin: 0; color: #3B4A6B; font-size: 15px; line-height: 1.6; }
+.auteur .version { flex: none; color: var(--muted); }
+@media (max-width: 1000px) { .boucle { grid-template-columns: 1fr; justify-items: center; gap: 20px; text-align: center; } .boucle .avant { text-align: center; } .fleche, .retour { display: none; } .plan { padding: 28px 22px; } .plan h1 { font-size: 32px; } .auteur { flex-direction: column; gap: 10px; } }
 </style>
 {% endblock %}
 
 {% block content %}
 
-<div class="about-header">
-    <div class="about-logo">
-        <img
-            src="{% static 'simulator/images/sys-logo.jpeg' %}"
-            alt="Logo SysLab"
-        >
+<div class="plan">
+    <h1>Apprendre l’automatique en essayant</h1>
+
+    <div class="boucle">
+        <p class="avant"><strong>Votre système</strong>Une fonction H(p) ou des matrices</p>
+        <div class="fleche"></div>
+        <div class="bloc"><img src="{% static 'simulator/images/sys-logo.jpeg' %}" alt="SysLab"></div>
+        <div class="fleche"></div>
+        <p><strong>Vos résultats</strong>Courbes, stabilité, correcteur et rapport PDF</p>
     </div>
+    <div class="retour"><span>vous modifiez, vous recommencez</span></div>
 
-    <h2>Bienvenue sur SysLab</h2>
-
-    <p>
-        Application de simulation et d'analyse des systèmes linéaires.
-        <br>
-        Un outil pour étudier, visualiser et comprendre le comportement
-        des systèmes.
-    </p>
-</div>
-
-<div class="about-card">
-    <h3>Présentation du projet</h3>
-    <p>
-        SysLab est une application destinée à faciliter l'étude
-        des systèmes linéaires à travers des simulations,
-        des représentations graphiques et l'analyse de leurs performances.
-    </p>
-</div>
-
-<div class="about-card">
-    <h3>Objectifs de SysLab</h3>
-    <ul>
-        <li>Simuler les systèmes linéaires.</li>
-        <li>Visualiser les réponses temporelles.</li>
-        <li>Analyser les indicateurs de performance.</li>
-        <li>Représenter les systèmes en boucle ouverte et fermée.</li>
-        <li>Faciliter l'apprentissage de l'automatique.</li>
-    </ul>
-</div>
-
-<div class="about-card">
-    <h3>Technologies utilisées</h3>
-    <ul>
-        <li>Python : langage de programmation.</li>
-        <li>Django : framework utilisé pour l'application.</li>
-        <li>NumPy et SciPy : calculs scientifiques.</li>
-        <li>Matplotlib : génération des graphiques.</li>
-        <li>HTML et CSS : interface utilisateur.</li>
-    </ul>
-</div>
-
-<div class="about-card">
-    <h3>Notre ambition</h3>
-    <p>
-        Faire de SysLab un outil pratique, accessible et évolutif
-        pour l'étude et la simulation des systèmes automatiques.
-    </p>
-</div>
-
-<!-- Informations sur le développeur -->
-<div class="developer-info">
-    <p>
-        Cette application a été développée par
-        <strong>DJABIGUE Diodonné</strong>, étudiant en deuxième année
-        cycle d’ingénieur de conception, option
-        <strong>Génie des systèmes numériques</strong>.
-    </p>
+    <div class="auteur">
+        <div>
+            <h2>DJABIGUE Diodonné</h2>
+            <p>Concepteur et développeur de SysLab. Étudiant en cycle d’ingénieur de conception, option Génie des systèmes numériques.</p>
+        </div>
+        <p class="version">SysLab 2.0.0</p>
+    </div>
 </div>
 
 {% endblock %}
